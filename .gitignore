@@ -1,0 +1,16 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Claude Code (configuración personal)
+.claude/settings.local.json
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Agrega aquí lo de tu stack (node_modules, __pycache__, build/, …)
