@@ -3,8 +3,8 @@
 > Plantilla. Complétala con `/iniciar-proyecto` o a mano. Mantenla corta: se carga en cada conversación.
 
 ## Producto
-- Nombre: _(nombre)_
-- En una frase: _(qué problema resuelve, para quién y cómo)_
+- Nombre: MiCancha
+- En una frase: página web donde los clientes de un complejo pequeño de canchas de fútbol 5 ven la disponibilidad y reservan solos, para que el dueño deje de tener dobles reservas por coordinar por WhatsApp y cuaderno.
 - Fuentes de verdad, en este orden: `docs/ficha-idea.md` → `docs/prd.md` → `specs/` → `docs/adr/`.
   Si alguna aún no existe, sáltala.
 
