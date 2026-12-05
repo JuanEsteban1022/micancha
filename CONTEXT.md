@@ -7,11 +7,11 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Campo | Valor |
 |---|---|
 | Producto | MiCancha |
-| Fase | 1 · Idea |
-| Tarea en curso | `docs/iniciar-proyecto`: ficha de la idea y contexto |
-| Última tarea cerrada | — |
+| Fase | 2 · PRD |
+| Tarea en curso | — |
+| Última tarea cerrada | `docs/iniciar-proyecto` (ficha de la idea) |
 | Fecha | 2026-12-05 |
-| Siguiente paso | Fase 2 · PRD (`docs/guias/02-prd.md`) |
+| Siguiente paso | Crear rama `docs/prd` y seguir `docs/guias/02-prd.md` |
 
 ---
 
@@ -34,11 +34,17 @@ _(Resumen de una línea. El detalle y el porqué van en `docs/adr/0001-stack.md`
 
 Lo que apareció pero no es de la tarea actual.
 
-- _(nada aún)_
+- Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/iniciar-proyecto · Cierre de la fase 1 · Idea · 2026-12-05
+- Entregable: ficha de la idea completa y verificada con la lista "Hecho cuando" de la guía 01 (7 secciones).
+- Decisiones: web de reservas sin pagos en línea; el foco es eliminar las dobles reservas.
+- Aprendí: el problema real no es WhatsApp, sino que la agenda está en papel y desconectada del chat.
+- Pendiente: falta saber si los clientes aceptarán reservar solos por un link en vez de escribir por WhatsApp.
 
 ### docs/iniciar-proyecto · Iniciar proyecto MiCancha · 2026-12-05
 - Entregable: `docs/ficha-idea.md`, sección Producto de `CLAUDE.md` y estado actual en `CONTEXT.md`.
