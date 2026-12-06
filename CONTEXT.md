@@ -7,11 +7,11 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Campo | Valor |
 |---|---|
 | Producto | MiCancha |
-| Fase | 3 · Spec y arquitectura |
+| Fase | 4 · Harness y primera historia con TDD |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/prd` (PRD e historias del MVP) |
+| Última tarea cerrada | `docs/spec-arquitectura` (spec HU-001, dominio, ADR, C4 y esqueleto) |
 | Fecha | 2026-12-05 |
-| Siguiente paso | Crear rama de la fase 3 y seguir `docs/guias/03-spec-arquitectura.md` |
+| Siguiente paso | Crear rama `feat/hu-001-...` y seguir `docs/guias/04-harness-tdd.md` |
 
 ---
 
@@ -21,7 +21,7 @@ Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 
 - [x] 1 · Idea → `docs/ficha-idea.md`
 - [x] 2 · PRD → `docs/prd.md` + `docs/historias/`
-- [ ] 3 · Spec y arquitectura → `specs/` + `docs/dominio.md` + `docs/arquitectura.md` + `docs/adr/` + esqueleto
+- [x] 3 · Spec y arquitectura → `specs/` + `docs/dominio.md` + `docs/arquitectura.md` + `docs/adr/` + esqueleto
 - [ ] 4 · Harness y primera historia con TDD
 - [ ] 5 · Construcción y calidad (historias en paralelo, revisión de PR, E2E)
 - [ ] 6 · Despliegue (CI, contenedor o plataforma, seguridad, observabilidad)
@@ -37,10 +37,20 @@ Lo que apareció pero no es de la tarea actual.
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
 - Al estimar, decidir si HU-001 y HU-002 se parten.
+- Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
+- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001.
+- Cuando llegue Vitest (fase 4), añadir una verificación de que la regla de ESLint de `src/dominio` sigue bloqueando imports prohibidos.
+- Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001).
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/spec-arquitectura · Spec, dominio, stack, C4 y esqueleto · 2026-12-05
+- Entregable: `specs/HU-001/spec.md` (6 secciones, 12 errores con mensaje exacto), `docs/dominio.md`, `docs/adr/0001-stack.md`, `docs/arquitectura.md` (C4 niveles 1 y 2) y esqueleto Next.js 16.5 que compila, con `src/dominio` separado por ESLint.
+- Decisiones: Next.js full-stack con Prisma y Neon en Vercel (sin arranque en frío del link y costo $0); sesión propia en lugar de Auth.js; Tailwind; el horario puede cruzar la medianoche agrupado por jornada; se resolvieron las 12 preguntas de la spec antes de construir.
+- Aprendí: escribir la spec destapó 12 reglas que la historia no tenía; la revisión encontró que la regla de ESLint dejaba pasar imports relativos: un guardarraíl sin test puede tener huecos.
+- Pendiente: hosting comercial (Vercel Hobby), normalización del link, test de la regla de ESLint, revisar `cacheComponents` y `partialPrefetching`.
 
 ### docs/prd · PRD e historias del MVP · 2026-12-05
 - Entregable: `docs/prd.md` (7 secciones, 2 métricas, 5 Must) y 5 historias en `docs/historias/` con 35 escenarios Gherkin.
