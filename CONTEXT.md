@@ -28,7 +28,7 @@ Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 
 ## Stack
 
-_(Resumen de una línea. El detalle y el porqué van en `docs/adr/0001-stack.md`.)_
+Next.js + TypeScript full-stack, Prisma + PostgreSQL (Neon), sesión propia, Vitest + Playwright, desplegado en Vercel. Detalle en `docs/adr/0001-stack.md`.
 
 ## Pendientes
 

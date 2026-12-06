@@ -9,12 +9,14 @@
   Si alguna aún no existe, sáltala.
 
 ## Stack y comandos
-- Stack: _(p. ej., Next.js + TypeScript; Python + FastAPI; Flutter…)_ · decidido en `docs/adr/0001-stack.md`
-- Instalar: `_(comando)_`
-- Pruebas: `_(comando)_`
-- Lint: `_(comando)_`
-- Compilar: `_(comando)_`
-- Levantar en local: `_(comando)_`
+- Stack: Next.js (App Router) + TypeScript · Prisma + PostgreSQL (Neon) · Vitest + Playwright · Vercel · decidido en `docs/adr/0001-stack.md`
+- Instalar: `npm install`
+- Pruebas: `npm test` (Vitest) · E2E: `npm run test:e2e` (Playwright)
+- Lint: `npm run lint`
+- Compilar: `npm run build`
+- Levantar en local: `npm run dev`
+- Migraciones: `npx prisma migrate dev`. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
+- Los scripts se crean con el esqueleto (fase 3, paso 5).
 
 ## Código
 - _(dónde va cada cosa; p. ej., el dominio en `src/dominio` sin depender del framework, la UI en `src/app`)_
