@@ -5,17 +5,17 @@
 | Campo | Valor |
 |---|---|
 | Prioridad | Must |
-| Depende de | HU-001 |
+| Depende de | HU-001b |
 
 ## Notas
 - El link es público y no pide crear cuenta.
 - El cliente ve y reserva turnos en una ventana de 7 días: hoy y los 6 días siguientes (si hoy es sábado 5, del sábado 5 al viernes 11). No puede reservar turnos que ya empezaron ni fuera de esa ventana.
 - Todas las horas son de Colombia (America/Bogota). Para la spec: los tests usan un reloj fijo.
-- La ventana de 7 días se cuenta por jornadas (HU-001): los turnos después de medianoche cuentan en la jornada en que abrió la cancha, sin partir la noche. La regla de turno ya pasado usa la fecha y hora reales.
+- La ventana de 7 días se cuenta por jornadas (HU-001b): los turnos después de medianoche cuentan en la jornada en que abrió la cancha, sin partir la noche. La regla de turno ya pasado usa la fecha y hora reales.
 - Datos obligatorios: nombre y celular colombiano (10 dígitos, empieza por 3). Nombre del equipo: opcional.
 - Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012). El aviso de privacidad está visible en el formulario.
 - En el link, un turno ocupado se muestra como "Ocupado", sin el nombre ni el celular de quien reservó.
-- **Regla crítica:** en una misma cancha no puede haber dos reservas activas que se solapen en el tiempo. Se garantiza en la base de datos, no solo en la pantalla. Se habla de solapamiento y no de "misma hora de inicio" porque, al cambiar la duración del turno (HU-001), pueden convivir reservas de 60 y de 90 minutos.
+- **Regla crítica:** en una misma cancha no puede haber dos reservas activas que se solapen en el tiempo. Se garantiza en la base de datos, no solo en la pantalla. Se habla de solapamiento y no de "misma hora de inicio" porque, al cambiar la duración del turno (HU-001b), pueden convivir reservas de 60 y de 90 minutos.
 - La autorización de datos queda registrada con su fecha y hora.
 
 ## Criterios de aceptación

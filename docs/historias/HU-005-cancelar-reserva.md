@@ -5,10 +5,10 @@
 | Campo | Valor |
 |---|---|
 | Prioridad | Must |
-| Depende de | HU-001 |
+| Depende de | HU-001a, HU-001b |
 
 ## Notas
-- Requiere sesión de dueño iniciada (HU-001).
+- Requiere sesión de dueño iniciada (HU-001a).
 - Solo el dueño cancela. El cliente lo pide por fuera (WhatsApp o llamada).
 - El motivo es obligatorio y libre (p. ej., "Lluvia", "Falta de quórum", "Reserva falsa").
 - Se puede cancelar en cualquier momento antes de que empiece el turno. No hay límite de anticipación.

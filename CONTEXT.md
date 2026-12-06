@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 4 · Harness y primera historia con TDD |
-| Tarea en curso | — |
+| Tarea en curso | `docs/partir-hu-001`: dividir HU-001 en HU-001a y HU-001b |
 | Última tarea cerrada | `docs/spec-arquitectura` (spec HU-001, dominio, ADR, C4 y esqueleto) |
 | Fecha | 2026-12-05 |
 | Siguiente paso | Crear rama `feat/hu-001-...` y seguir `docs/guias/04-harness-tdd.md` |
@@ -36,11 +36,11 @@ Lo que apareció pero no es de la tarea actual.
 
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
-- Al estimar, decidir si HU-001 y HU-002 se parten.
+- HU-001 se dividió en HU-001a (iniciar sesión) y HU-001b (configurar canchas). Al estimar, decidir si HU-002 se parte.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
-- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001.
+- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001b.
 - Cuando llegue Vitest (fase 4), añadir una verificación de que la regla de ESLint de `src/dominio` sigue bloqueando imports prohibidos.
-- Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001).
+- Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001b).
 
 ## Bitácora
 

@@ -5,10 +5,10 @@
 | Campo | Valor |
 |---|---|
 | Prioridad | Must |
-| Depende de | HU-001 |
+| Depende de | HU-001a, HU-001b |
 
 ## Notas
-- Requiere sesión de dueño iniciada (HU-001).
+- Requiere sesión de dueño iniciada (HU-001a).
 - Mismos datos que en el link: nombre y celular colombiano (10 dígitos, empieza por 3) obligatorios, y equipo opcional.
 - Casilla obligatoria: "El cliente autorizó el uso de sus datos por WhatsApp/teléfono" (Ley 1581 de 2012). Para la trazabilidad se registran la fecha, la hora y el usuario que crea la reserva.
 - La reserva queda marcada con origen "manual".
