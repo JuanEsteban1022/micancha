@@ -9,15 +9,22 @@
   Si alguna aún no existe, sáltala.
 
 ## Stack y comandos
-- Stack: _(p. ej., Next.js + TypeScript; Python + FastAPI; Flutter…)_ · decidido en `docs/adr/0001-stack.md`
-- Instalar: `_(comando)_`
-- Pruebas: `_(comando)_`
-- Lint: `_(comando)_`
-- Compilar: `_(comando)_`
-- Levantar en local: `_(comando)_`
+- Stack: Next.js (App Router) + TypeScript · Prisma + PostgreSQL (Neon) · Vitest + Playwright · Vercel · decidido en `docs/adr/0001-stack.md`
+- Instalar: `npm install`
+- Pruebas: `npm test` (Vitest) **(pendiente: se crea en la fase 4, paso 3)**
+- E2E: `npm run test:e2e` (Playwright) **(pendiente: fase 4 o 5)**
+- Lint: `npm run lint`
+- Compilar: `npm run build`
+- Levantar en local: `npm run dev`
+- Migraciones: `npx prisma migrate dev` **(pendiente: se crea con HU-001)**. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
+- No ejecutes un comando marcado como pendiente: todavía no existe.
 
 ## Código
-- _(dónde va cada cosa; p. ej., el dominio en `src/dominio` sin depender del framework, la UI en `src/app`)_
+- `src/dominio/`: reglas del negocio en TypeScript puro (turnos, jornadas, horario, reservas). No importa Next.js, React, Prisma ni `src/app`: lo bloquea ESLint (`eslint.config.mjs`). Términos de `docs/dominio.md`.
+- `src/app/`: UI y servidor de Next.js (App Router): link público, parte privada del dueño, Server Actions o route handlers que llaman al dominio.
+- Acceso a datos con Prisma: fuera de `src/dominio`; se crea con HU-001.
+- Estilos con Tailwind CSS (`src/app/globals.css`).
+- Next.js 16: lee `AGENTS.md` antes de escribir código de Next; esta versión cambia APIs y convenciones.
 
 ## Cómo trabajamos
 - Explica antes de cambiar código: qué harás y por qué.
