@@ -9,7 +9,8 @@
 
 ## Notas
 - El link es público y no pide crear cuenta.
-- El cliente ve los turnos de hoy y de los próximos 7 días. No puede reservar turnos que ya empezaron ni más allá de 7 días.
+- El cliente ve y reserva turnos en una ventana de 7 días: hoy y los 6 días siguientes (si hoy es sábado 5, del sábado 5 al viernes 11). No puede reservar turnos que ya empezaron ni fuera de esa ventana.
+- Todas las horas son de Colombia (America/Bogota). Para la spec: los tests usan un reloj fijo.
 - Datos obligatorios: nombre y celular colombiano (10 dígitos, empieza por 3). Nombre del equipo: opcional.
 - Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012). El aviso de privacidad está visible en el formulario.
 - En el link, un turno ocupado se muestra como "Ocupado", sin el nombre ni el celular de quien reservó.
@@ -37,10 +38,16 @@ Escenario: Dos clientes reservan el mismo turno al mismo tiempo
   Entonces solo una de las dos reservas queda confirmada
   Y la otra se rechaza con el mensaje "Este horario ya está reservado. Elige otro"
 
-Escenario: Reservar a más de 7 días
+Escenario: Reservar el último día de la ventana
   Dado que hoy es sábado 5 de diciembre de 2026
-  Cuando Camilo intenta reservar "Cancha 1" el domingo 13 de diciembre a las 19:00
-  Entonces se rechaza con el mensaje "Solo puedes reservar hasta 7 días adelante"
+  Y que "Cancha 1" tiene libre el turno del viernes 11 de diciembre a las 19:00
+  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567" y acepta la autorización de datos
+  Entonces ve el mensaje "Reserva confirmada: Cancha 1, viernes 11 de diciembre, 19:00"
+
+Escenario: Reservar fuera de la ventana de 7 días
+  Dado que hoy es sábado 5 de diciembre de 2026
+  Cuando Camilo intenta reservar "Cancha 1" el sábado 12 de diciembre a las 19:00
+  Entonces se rechaza con el mensaje "Solo puedes reservar dentro de los próximos 7 días"
 
 Escenario: Reservar un turno que ya empezó
   Dado que hoy es sábado 5 de diciembre de 2026 a las 19:20

@@ -12,9 +12,10 @@
 - Mismos datos que en el link: nombre y celular colombiano (10 dígitos, empieza por 3) obligatorios, y equipo opcional.
 - Casilla obligatoria: "El cliente autorizó el uso de sus datos por WhatsApp/teléfono" (Ley 1581 de 2012). Para la trazabilidad se registran la fecha, la hora y el usuario que crea la reserva.
 - La reserva queda marcada con origen "manual".
-- El límite de 7 días hacia adelante **no** aplica al dueño: puede registrar reservas más lejanas, por ejemplo las acordadas directamente con el cliente.
+- El límite de 7 días hacia adelante **no** aplica al dueño: puede registrar reservas más lejanas, por ejemplo las acordadas directamente con el cliente. Las ve en la agenda avanzando de semana (HU-003).
+- Igual que el cliente, el dueño no puede registrar un turno que ya empezó.
 - Aplica la misma regla crítica que HU-002: en una misma cancha no puede haber dos reservas activas que se solapen, garantizado en la base de datos.
-- Debe ser más rápida que anotar en el cuaderno (ver §7 del PRD).
+- La rapidez frente al cuaderno se observa en el piloto (ver §7 del PRD); no es un criterio de aceptación.
 
 ## Criterios de aceptación
 
@@ -47,7 +48,12 @@ Escenario: El dueño y un cliente reservan el mismo turno al mismo tiempo
   Dado que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
   Cuando Hernán lo registra a mano y Camilo lo reserva desde el link al mismo tiempo
   Entonces solo una de las dos reservas queda confirmada
-  Y la otra se rechaza indicando que el horario ya está reservado
+  Y la otra se rechaza con el mensaje "Este horario ya está reservado"
+
+Escenario: Registrar un turno que ya empezó
+  Dado que hoy es sábado 5 de diciembre de 2026 a las 20:15
+  Cuando Hernán intenta registrar "Cancha 2" hoy a las 20:00 a nombre de "Andrés", celular "3109876543", con la autorización marcada
+  Entonces se rechaza con el mensaje "Este horario ya pasó"
 
 Escenario: Falta el celular
   Dado que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00

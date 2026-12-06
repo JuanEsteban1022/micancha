@@ -10,7 +10,7 @@
 ## Notas
 - Requiere sesión de dueño iniciada (HU-001).
 - Vista del día: por cancha, cada turno libre u ocupado. Los ocupados muestran el nombre, el celular y el equipo (si lo hay).
-- Vista de la semana: los 7 días desde hoy, con los turnos ocupados por cancha.
+- Vista de la semana: por defecto, los 7 días desde hoy, con los turnos ocupados por cancha. El dueño puede avanzar y retroceder de semana para ver, por ejemplo, las reservas manuales a más de 7 días (HU-004).
 - Las reservas pueden venir del link (HU-002) o haberlas registrado el dueño a mano (HU-004). En la agenda se ve el origen.
 - Las reservas canceladas (HU-005) no ocupan el turno.
 - Solo el dueño ve los datos personales de los clientes.
@@ -33,6 +33,13 @@ Escenario: Ver la agenda de la semana
   Cuando Hernán abre la agenda de la semana
   Entonces ve los días del sábado 5 al viernes 11 de diciembre
   Y el jueves 10 muestra ocupado el turno de las 19:00 en "Cancha 1"
+
+Escenario: Ver una reserva de una semana posterior
+  Dado que hoy es sábado 5 de diciembre de 2026
+  Y que Hernán registró a mano una reserva el domingo 20 de diciembre a las 18:00 en "Cancha 1" a nombre de "Andrés"
+  Cuando Hernán abre la agenda de la semana y avanza dos semanas
+  Entonces ve los días del sábado 19 al viernes 25 de diciembre
+  Y el domingo 20 muestra ocupado el turno de las 18:00 en "Cancha 1" a nombre de "Andrés"
 
 Escenario: Una reserva cancelada no ocupa el turno
   Dado que la reserva de "Camilo" de hoy a las 19:00 en "Cancha 1" fue cancelada
