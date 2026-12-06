@@ -16,10 +16,14 @@
 - Compilar: `npm run build`
 - Levantar en local: `npm run dev`
 - Migraciones: `npx prisma migrate dev`. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
-- Los scripts se crean con el esqueleto (fase 3, paso 5).
+- Hoy existen `dev`, `build`, `start` y `lint`. `npm test` y `npm run test:e2e` llegan en la fase 4 (paso 3); Prisma y las migraciones, con HU-001.
 
 ## Código
-- _(dónde va cada cosa; p. ej., el dominio en `src/dominio` sin depender del framework, la UI en `src/app`)_
+- `src/dominio/`: reglas del negocio en TypeScript puro (turnos, jornadas, horario, reservas). No importa Next.js, React, Prisma ni `src/app`: lo bloquea ESLint (`eslint.config.mjs`). Términos de `docs/dominio.md`.
+- `src/app/`: UI y servidor de Next.js (App Router): link público, parte privada del dueño, Server Actions o route handlers que llaman al dominio.
+- Acceso a datos con Prisma: fuera de `src/dominio`; se crea con HU-001.
+- Estilos con Tailwind CSS (`src/app/globals.css`).
+- Next.js 16: lee `AGENTS.md` antes de escribir código de Next; esta versión cambia APIs y convenciones.
 
 ## Cómo trabajamos
 - Explica antes de cambiar código: qué harás y por qué.

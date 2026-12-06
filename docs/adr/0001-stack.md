@@ -32,6 +32,7 @@
   - La restricción de exclusión se prueba contra un PostgreSQL real.
 - **Despliegue:** **Vercel** (plan Hobby) para la app y Neon para la base de datos.
 - **Gestor de paquetes:** npm.
+- **Estilos:** Tailwind CSS (decidido al crear el esqueleto, 2026-12-05).
 
 ## Alternativas consideradas
 | Alternativa | Por qué no |

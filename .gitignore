@@ -14,3 +14,33 @@ Thumbs.db
 .idea/
 
 # Agrega aquí lo de tu stack (node_modules, __pycache__, build/, …)
+
+# Node / npm
+/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Pruebas
+/coverage
+
+# Vercel
+.vercel
+
+# Certificados
+*.pem
