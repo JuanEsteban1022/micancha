@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 4 · Harness y primera historia con TDD |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/spec-arquitectura` (spec HU-001, dominio, ADR, C4 y esqueleto) |
-| Fecha | 2026-12-05 |
-| Siguiente paso | Crear rama `feat/hu-001-...` y seguir `docs/guias/04-harness-tdd.md` |
+| Última tarea cerrada | `docs/partir-hu-001` (HU-001 dividida en HU-001a y HU-001b) |
+| Fecha | 2026-12-06 |
+| Siguiente paso | Crear rama `feat/hu-001b-configurar-canchas` y seguir `docs/guias/04-harness-tdd.md` con `specs/HU-001b/spec.md` |
 
 ---
 
@@ -36,15 +36,22 @@ Lo que apareció pero no es de la tarea actual.
 
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
-- Al estimar, decidir si HU-001 y HU-002 se parten.
+- HU-001 se dividió en HU-001a (iniciar sesión) y HU-001b (configurar canchas). Al estimar, decidir si HU-002 se parte.
+- Si HU-001b pesa al construirla, separar "renombrar y eliminar canchas".
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
-- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001.
+- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001b.
 - Cuando llegue Vitest (fase 4), añadir una verificación de que la regla de ESLint de `src/dominio` sigue bloqueando imports prohibidos.
-- Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001).
+- Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001b).
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/partir-hu-001 · Dividir HU-001 · 2026-12-06
+- Entregable: `docs/historias/HU-001a-iniciar-sesion.md` (8 escenarios) y `HU-001b-configurar-canchas.md` (17), con sus specs en `specs/HU-001a/` y `specs/HU-001b/`; referencias actualizadas en PRD, historias, dominio, ADR y `CLAUDE.md`.
+- Decisiones: se construye primero HU-001b porque es dominio puro, testeable sin base de datos ni sesión, y base de HU-002 y HU-003; se mantuvo la numeración con letra para no renumerar HU-002 a HU-005.
+- Aprendí: dividir una historia después de escribir su spec es barato si los Gherkin se reparten sin reescribirlos y se verifica por código que no se perdió ninguno.
+- Pendiente: HU-001b sigue siendo grande (17 escenarios); si pesa, separar "renombrar y eliminar canchas".
 
 ### docs/spec-arquitectura · Spec, dominio, stack, C4 y esqueleto · 2026-12-05
 - Entregable: `specs/HU-001/spec.md` (6 secciones, 12 errores con mensaje exacto), `docs/dominio.md`, `docs/adr/0001-stack.md`, `docs/arquitectura.md` (C4 niveles 1 y 2) y esqueleto Next.js 16.5 que compila, con `src/dominio` separado por ESLint.

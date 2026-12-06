@@ -2,7 +2,7 @@
 
 Usa solo términos del PRD. Si propones uno nuevo, márcalo con *(nuevo)*.
 
-> Fuentes: `docs/prd.md`, `docs/historias/` y `specs/HU-001/spec.md`. Los términos salen de ahí; los que propongo y no aparecen en esas fuentes van marcados con *(nuevo)*.
+> Fuentes: `docs/prd.md`, `docs/historias/` y `specs/` (HU-001a y HU-001b). Los términos salen de ahí; los que propongo y no aparecen en esas fuentes van marcados con *(nuevo)*.
 
 ## Glosario (lenguaje ubicuo)
 | Término | Definición | Ejemplo |

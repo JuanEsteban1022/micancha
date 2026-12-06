@@ -16,13 +16,13 @@
 - Lint: `npm run lint`
 - Compilar: `npm run build`
 - Levantar en local: `npm run dev`
-- Migraciones: `npx prisma migrate dev` **(pendiente: se crea con HU-001)**. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
+- Migraciones: `npx prisma migrate dev` **(pendiente: se crea con la primera historia que guarde datos)**. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
 - No ejecutes un comando marcado como pendiente: todavía no existe.
 
 ## Código
 - `src/dominio/`: reglas del negocio en TypeScript puro (turnos, jornadas, horario, reservas). No importa Next.js, React, Prisma ni `src/app`: lo bloquea ESLint (`eslint.config.mjs`). Términos de `docs/dominio.md`.
 - `src/app/`: UI y servidor de Next.js (App Router): link público, parte privada del dueño, Server Actions o route handlers que llaman al dominio.
-- Acceso a datos con Prisma: fuera de `src/dominio`; se crea con HU-001.
+- Acceso a datos con Prisma: fuera de `src/dominio`; se crea con la primera historia que guarde datos (HU-001b o HU-001a).
 - Estilos con Tailwind CSS (`src/app/globals.css`).
 - Next.js 16: lee `AGENTS.md` antes de escribir código de Next; esta versión cambia APIs y convenciones.
 

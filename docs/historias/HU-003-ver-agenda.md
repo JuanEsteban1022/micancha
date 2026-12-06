@@ -5,15 +5,15 @@
 | Campo | Valor |
 |---|---|
 | Prioridad | Must |
-| Depende de | HU-001 |
+| Depende de | HU-001a, HU-001b |
 
 ## Notas
-- Requiere sesión de dueño iniciada (HU-001).
+- Requiere sesión de dueño iniciada (HU-001a).
 - Vista del día: por cancha, cada turno libre u ocupado. Los ocupados muestran el nombre, el celular y el equipo (si lo hay).
 - Vista de la semana: por defecto, los 7 días desde hoy, con los turnos ocupados por cancha. El dueño puede avanzar y retroceder de semana para ver, por ejemplo, las reservas manuales a más de 7 días (HU-004).
 - Las reservas pueden venir del link (HU-002) o haberlas registrado el dueño a mano (HU-004). En la agenda se ve el origen.
 - Las reservas canceladas (HU-005) no ocupan el turno.
-- La agenda se organiza por jornadas (HU-001): los turnos después de medianoche aparecen en el día en que abrió la cancha, sin partir la noche.
+- La agenda se organiza por jornadas (HU-001b): los turnos después de medianoche aparecen en el día en que abrió la cancha, sin partir la noche.
 - Solo el dueño ve los datos personales de los clientes.
 
 ## Criterios de aceptación
