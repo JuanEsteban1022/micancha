@@ -11,12 +11,13 @@
 ## Stack y comandos
 - Stack: Next.js (App Router) + TypeScript · Prisma + PostgreSQL (Neon) · Vitest + Playwright · Vercel · decidido en `docs/adr/0001-stack.md`
 - Instalar: `npm install`
-- Pruebas: `npm test` (Vitest) · E2E: `npm run test:e2e` (Playwright)
+- Pruebas: `npm test` (Vitest) **(pendiente: se crea en la fase 4, paso 3)**
+- E2E: `npm run test:e2e` (Playwright) **(pendiente: fase 4 o 5)**
 - Lint: `npm run lint`
 - Compilar: `npm run build`
 - Levantar en local: `npm run dev`
-- Migraciones: `npx prisma migrate dev`. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
-- Hoy existen `dev`, `build`, `start` y `lint`. `npm test` y `npm run test:e2e` llegan en la fase 4 (paso 3); Prisma y las migraciones, con HU-001.
+- Migraciones: `npx prisma migrate dev` **(pendiente: se crea con HU-001)**. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
+- No ejecutes un comando marcado como pendiente: todavía no existe.
 
 ## Código
 - `src/dominio/`: reglas del negocio en TypeScript puro (turnos, jornadas, horario, reservas). No importa Next.js, React, Prisma ni `src/app`: lo bloquea ESLint (`eslint.config.mjs`). Términos de `docs/dominio.md`.

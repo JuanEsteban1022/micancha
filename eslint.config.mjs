@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*", "@prisma/*", "@/app/*"],
+              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*", "@prisma/*", "@/app", "@/app/*", "**/app", "**/app/**"],
               message: "src/dominio es TypeScript puro: no puede importar Next.js, React, Prisma ni la UI.",
             },
           ],

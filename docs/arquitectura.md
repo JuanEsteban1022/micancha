@@ -24,13 +24,17 @@ WhatsApp aparece con líneas punteadas porque sigue siendo el canal de conversac
 flowchart LR
   cliente([Cliente]) --> navegador[Navegador del celular<br/>HTML + React]
   dueno([Dueño]) --> navegador
-  navegador -->|HTTPS| app[App Next.js en Vercel<br/>páginas públicas y privadas,<br/>Server Actions y casos de uso]
-  app --> dominio[Dominio<br/>TypeScript puro en src/dominio]
-  app -->|Prisma| datos[(PostgreSQL en Neon<br/>restricción de exclusión<br/>sin solapamiento)]
+  subgraph appnext[App Next.js en Vercel]
+    web[Páginas públicas y privadas,<br/>Server Actions y casos de uso<br/>src/app]
+    dominio[Módulo de dominio<br/>TypeScript puro<br/>src/dominio]
+    web --> dominio
+  end
+  navegador -->|HTTPS| web
+  web -->|Prisma| datos[(PostgreSQL en Neon<br/>restricción de exclusión<br/>sin solapamiento)]
 ```
 
-- **App Next.js (Vercel):** sirve el link público y la parte privada, y ejecuta los casos de uso en el servidor (Server Actions o route handlers). Gestiona la sesión propia con una cookie `httpOnly` (ADR-0001).
-- **Dominio (TypeScript puro):** reglas de turnos, jornadas, ventana de reserva, horario, reservas y cancelación (`docs/dominio.md`). No depende de Next.js ni de Prisma.
+- **App Next.js (Vercel):** es un solo contenedor. Sirve el link público y la parte privada, y ejecuta los casos de uso en el servidor (Server Actions o route handlers). Gestiona la sesión propia con una cookie `httpOnly` (ADR-0001).
+- **Módulo de dominio (TypeScript puro):** va dentro de la app y no es un contenedor aparte, porque se despliega con ella. Contiene las reglas de turnos, jornadas, ventana de reserva, horario, reservas y cancelación (`docs/dominio.md`). No depende de Next.js ni de Prisma, y ESLint lo garantiza.
 - **PostgreSQL (Neon):** guarda complejo, cuenta, sesiones, canchas y reservas en `timestamptz`. La restricción `EXCLUDE USING gist` impide reservas activas solapadas en la misma cancha, aunque lleguen al mismo tiempo (PRD §7).
 
 ## Decisiones transversales
