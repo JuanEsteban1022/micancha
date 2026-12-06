@@ -1,0 +1,50 @@
+# HU-003 · Ver la agenda del día y de la semana
+
+**Como** dueño del complejo **quiero** ver en una sola agenda todas las reservas del día y de la semana **para** hacer el seguimiento sin revisar el chat ni el cuaderno.
+
+| Campo | Valor |
+|---|---|
+| Prioridad | Must |
+| Depende de | HU-001 |
+
+## Notas
+- Requiere sesión de dueño iniciada (HU-001).
+- Vista del día: por cancha, cada turno libre u ocupado. Los ocupados muestran el nombre, el celular y el equipo (si lo hay).
+- Vista de la semana: los 7 días desde hoy, con los turnos ocupados por cancha.
+- Las reservas pueden venir del link (HU-002) o haberlas registrado el dueño a mano (HU-004). En la agenda se ve el origen.
+- Las reservas canceladas (HU-005) no ocupan el turno.
+- Solo el dueño ve los datos personales de los clientes.
+
+## Criterios de aceptación
+
+```gherkin
+Escenario: Ver la agenda del día
+  Dado que hoy es sábado 5 de diciembre de 2026
+  Y que "Cancha 1" tiene reservado hoy el turno de las 19:00 a nombre de "Camilo", celular "3001234567", equipo "Los Pibes", desde el link
+  Y que "Cancha 2" tiene reservado hoy el turno de las 20:00 a nombre de "Andrés", celular "3109876543", registrado por el dueño
+  Cuando Hernán abre la agenda del día
+  Entonces ve "Cancha 1 · 19:00 · Camilo · 3001234567 · Los Pibes · link"
+  Y ve "Cancha 2 · 20:00 · Andrés · 3109876543 · manual"
+  Y los demás turnos aparecen como libres
+
+Escenario: Ver la agenda de la semana
+  Dado que hoy es sábado 5 de diciembre de 2026
+  Y que hay una reserva el jueves 10 de diciembre a las 19:00 en "Cancha 1"
+  Cuando Hernán abre la agenda de la semana
+  Entonces ve los días del sábado 5 al viernes 11 de diciembre
+  Y el jueves 10 muestra ocupado el turno de las 19:00 en "Cancha 1"
+
+Escenario: Una reserva cancelada no ocupa el turno
+  Dado que la reserva de "Camilo" de hoy a las 19:00 en "Cancha 1" fue cancelada
+  Cuando Hernán abre la agenda del día
+  Entonces el turno de las 19:00 en "Cancha 1" aparece como libre
+
+Escenario: El link público no muestra datos personales
+  Dado que "Cancha 1" tiene reservado hoy el turno de las 19:00 a nombre de "Camilo", celular "3001234567"
+  Cuando otro cliente abre el link público del complejo
+  Entonces ve el turno de las 19:00 como "Ocupado"
+  Y no ve el nombre "Camilo" ni el celular "3001234567"
+```
+
+## Revisión INVEST
+- [x] Independiente · [x] Negociable · [x] Valiosa · [x] Estimable · [x] Pequeña · [x] Verificable

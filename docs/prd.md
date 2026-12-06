@@ -32,7 +32,7 @@ Clasificación MoSCoW. El MVP son solo los **Must** (idealmente 3 a 5) y debe cu
 
 | Funcionalidad | Prioridad | Historia |
 |---|---|---|
-| El dueño configura sus canchas, horario de apertura y duración del turno | Must | HU-001 |
+| El dueño crea su cuenta (correo o celular más contraseña), inicia sesión y configura sus canchas, horario de apertura y duración del turno | Must | HU-001 |
 | El cliente ve los horarios libres por cancha y día en un link público y reserva una hora libre con su nombre y teléfono, sin crear cuenta y aceptando la autorización de tratamiento de datos (con aviso de privacidad visible); esa hora queda bloqueada para los demás | Must | HU-002 |
 | El dueño ve la agenda del día y de la semana con todas las reservas | Must | HU-003 |
 | El dueño registra a mano una reserva que le llegó por WhatsApp o por llamada | Must | HU-004 |
@@ -54,7 +54,7 @@ Flujo principal que cubren los Must: el dueño configura sus canchas → el clie
 ## 7. Supuestos y riesgos
 | Supuesto o riesgo | Impacto | Cómo validarlo o mitigarlo |
 |---|---|---|
-| **Riesgo técnico:** dos reservas simultáneas de la misma cancha y hora se confirman las dos | Alto: rompe la promesa del producto | Restricción de unicidad (cancha + fecha + hora) en la base de datos, no solo en la pantalla, y escenario Gherkin de error en HU-002 y HU-004 |
+| **Riesgo técnico:** dos reservas simultáneas o solapadas en la misma cancha se confirman las dos | Alto: rompe la promesa del producto | Restricción en la base de datos que impida reservas activas solapadas en la misma cancha (no solo misma hora de inicio, porque pueden convivir turnos de 60 y 90 minutos), y escenario Gherkin de error en HU-002 y HU-004 |
 | El dueño mantiene el cuaderno o confirma por WhatsApp sin cargar la reserva (dos agendas) | Alto: vuelven las dobles reservas | La HU-004 debe ser más rápida que anotar a mano. Se revisa cada semana en el piloto: cada incidente reportado se compara con la agenda |
 | Los clientes aceptan abrir un link y reservar solos | Alto: si no, el dueño carga todo a mano | Medir en el piloto qué parte de las reservas entra por el link y qué parte por la HU-004. Umbral de éxito: al menos el 70 % de las reservas del piloto entra por el link al tercer mes |
 | Reservas falsas o malintencionadas, porque no hay registro | Medio: bloquean horas pico | El dueño las ve (HU-003) y las cancela (HU-005). Si se repite, limitar por teléfono (fuera del MVP) |
