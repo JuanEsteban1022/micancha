@@ -7,11 +7,11 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Campo | Valor |
 |---|---|
 | Producto | MiCancha |
-| Fase | 2 · PRD |
+| Fase | 3 · Spec y arquitectura |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/iniciar-proyecto` (ficha de la idea) |
+| Última tarea cerrada | `docs/prd` (PRD e historias del MVP) |
 | Fecha | 2026-12-05 |
-| Siguiente paso | Crear rama `docs/prd` y seguir `docs/guias/02-prd.md` |
+| Siguiente paso | Crear rama de la fase 3 y seguir `docs/guias/03-spec-arquitectura.md` |
 
 ---
 
@@ -20,7 +20,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 
 - [x] 1 · Idea → `docs/ficha-idea.md`
-- [ ] 2 · PRD → `docs/prd.md` + `docs/historias/`
+- [x] 2 · PRD → `docs/prd.md` + `docs/historias/`
 - [ ] 3 · Spec y arquitectura → `specs/` + `docs/dominio.md` + `docs/arquitectura.md` + `docs/adr/` + esqueleto
 - [ ] 4 · Harness y primera historia con TDD
 - [ ] 5 · Construcción y calidad (historias en paralelo, revisión de PR, E2E)
@@ -35,10 +35,18 @@ _(Resumen de una línea. El detalle y el porqué van en `docs/adr/0001-stack.md`
 Lo que apareció pero no es de la tarea actual.
 
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
+- Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
+- Al estimar, decidir si HU-001 y HU-002 se parten.
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/prd · PRD e historias del MVP · 2026-12-05
+- Entregable: `docs/prd.md` (7 secciones, 2 métricas, 5 Must) y 5 historias en `docs/historias/` con 35 escenarios Gherkin.
+- Decisiones: 5 Must (ver y reservar unidos; inicio de sesión dentro de HU-001); el cliente reserva sin cuenta, con nombre, celular y autorización de la Ley 1581; regla anti-choques "sin solapamiento" garantizada en la base de datos; sesión del dueño de 14 días.
+- Aprendí: medir solo con el registro del sistema era tautológico porque el sistema bloquea los choques por diseño; las dobles reservas reales solo se ven con el reporte del dueño.
+- Pendiente: las cifras de §2 son estimaciones modeladas; HU-001 y HU-002 podrían partirse al estimarlas.
 
 ### docs/iniciar-proyecto · Cierre de la fase 1 · Idea · 2026-12-05
 - Entregable: ficha de la idea completa y verificada con la lista "Hecho cuando" de la guía 01 (7 secciones).
