@@ -204,3 +204,28 @@ describe("HU-001b · Configurar canchas", () => {
     );
   });
 });
+
+// Casos que no son escenarios Gherkin, pero protegen reglas de la spec frente a bugs encontrados en revisión.
+describe("HU-001b · reglas adicionales", () => {
+  it("R3: un nombre que solo difiere en espacios al inicio o al final es un nombre repetido", () => {
+    const complejo = complejoConCanchas(["Cancha 1", "16:00", "23:00", 60]);
+
+    esperarRechazo(
+      () => complejo.registrarCancha({ nombre: " Cancha 1 ", apertura: "16:00", cierre: "23:00", duracionMinutos: 60 }),
+      "Ya tienes una cancha con ese nombre",
+    );
+  });
+
+  it("R3: el nombre se guarda sin espacios al inicio ni al final", () => {
+    const complejo = complejoConCanchas(["  Cancha 2  ", "16:00", "23:00", 60]);
+
+    expect(complejo.canchas.map((c) => c.nombre)).toEqual(["Cancha 2"]);
+    expect(complejo.cancha("Cancha 2").nombre).toBe("Cancha 2");
+  });
+
+  it("R3: renombrar a un nombre que solo difiere en espacios de otra cancha es un nombre repetido", () => {
+    const complejo = complejoConCanchas(["Cancha 1", "16:00", "23:00", 60], ["Cancha 2", "16:00", "23:00", 60]);
+
+    esperarRechazo(() => complejo.renombrarCancha("Cancha 2", "Cancha 1 "), "Ya tienes una cancha con ese nombre");
+  });
+});

@@ -9,6 +9,9 @@ export interface OpcionesDeEliminacion {
 
 const MAXIMO_DE_CANCHAS = 3;
 
+/** R3: "Cancha 1" y " Cancha 1 " son el mismo nombre. */
+const limpiarNombre = (nombre: string) => nombre.trim();
+
 /** Raíz del agregado Complejo: protege canchas, horarios y link (docs/dominio.md). */
 export class Complejo {
   private readonly lista: Cancha[] = [];
@@ -34,13 +37,14 @@ export class Complejo {
   }
 
   registrarCancha(datos: DatosDeCancha): Cancha {
-    this.validarNombre(datos.nombre);
+    const nombre = limpiarNombre(datos.nombre);
+    this.validarNombre(nombre);
     if (this.lista.length >= MAXIMO_DE_CANCHAS) {
       throw new ErrorDeDominio("Puedes registrar máximo 3 canchas");
     }
     validarHorario(datos);
 
-    const cancha: Cancha = { ...datos, id: `cancha-${this.siguienteId++}` };
+    const cancha: Cancha = { ...datos, nombre, id: `cancha-${this.siguienteId++}` };
     this.lista.push(cancha);
     return { ...cancha };
   }
@@ -57,8 +61,9 @@ export class Complejo {
 
   renombrarCancha(nombreActual: string, nombreNuevo: string): void {
     const cancha = this.buscar(nombreActual);
-    this.validarNombre(nombreNuevo, cancha.id);
-    cancha.nombre = nombreNuevo;
+    const nombre = limpiarNombre(nombreNuevo);
+    this.validarNombre(nombre, cancha.id);
+    cancha.nombre = nombre;
   }
 
   /** Solo si no tiene reservas activas que terminen después de "ahora" (R4). */
@@ -73,8 +78,9 @@ export class Complejo {
     this.lista.splice(this.lista.indexOf(cancha), 1);
   }
 
+  /** Recibe el nombre ya limpio (sin espacios al inicio ni al final). */
   private validarNombre(nombre: string, idQueSeRenombra?: string): void {
-    if (nombre.trim() === "") {
+    if (nombre === "") {
       throw new ErrorDeDominio("Escribe el nombre de la cancha");
     }
     if (this.lista.some((c) => c.nombre === nombre && c.id !== idQueSeRenombra)) {
@@ -83,7 +89,7 @@ export class Complejo {
   }
 
   private buscar(nombre: string): Cancha {
-    const cancha = this.lista.find((c) => c.nombre === nombre);
+    const cancha = this.lista.find((c) => c.nombre === limpiarNombre(nombre));
     if (!cancha) {
       throw new Error(`No existe la cancha "${nombre}" en el complejo`);
     }
