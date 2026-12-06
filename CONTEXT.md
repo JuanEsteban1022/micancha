@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 4 · Harness y primera historia con TDD |
-| Tarea en curso | — |
+| Tarea en curso | `feat/hu-001b-configurar-canchas`: TDD de HU-001b (paso actual: pruebas configuradas) |
 | Última tarea cerrada | `docs/partir-hu-001` (HU-001 dividida en HU-001a y HU-001b) |
 | Fecha | 2026-12-06 |
 | Siguiente paso | Crear rama `feat/hu-001b-configurar-canchas` y seguir `docs/guias/04-harness-tdd.md` con `specs/HU-001b/spec.md` |
@@ -40,7 +40,6 @@ Lo que apareció pero no es de la tarea actual.
 - Si HU-001b pesa al construirla, separar "renombrar y eliminar canchas".
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001b.
-- Cuando llegue Vitest (fase 4), añadir una verificación de que la regla de ESLint de `src/dominio` sigue bloqueando imports prohibidos.
 - Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001b).
 
 ## Bitácora
