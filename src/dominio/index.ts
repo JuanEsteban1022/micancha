@@ -1,3 +1,7 @@
 // Dominio de MiCancha: TypeScript puro, sin dependencias de Next.js, React ni Prisma.
-// Ver docs/dominio.md. El código llega con TDD a partir de specs/ (fase 4).
-export {};
+// Ver docs/dominio.md. Se construye con TDD a partir de specs/.
+export * from "./cancha";
+export * from "./complejo";
+export * from "./errores";
+export * from "./turnos";
+export * from "./vista-publica";

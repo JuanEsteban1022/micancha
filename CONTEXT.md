@@ -7,11 +7,11 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Campo | Valor |
 |---|---|
 | Producto | MiCancha |
-| Fase | 4 · Harness y primera historia con TDD |
+| Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/partir-hu-001` (HU-001 dividida en HU-001a y HU-001b) |
+| Última tarea cerrada | `feat/hu-001b-configurar-canchas` (HU-001b en verde con TDD) |
 | Fecha | 2026-12-06 |
-| Siguiente paso | Crear rama `feat/hu-001b-configurar-canchas` y seguir `docs/guias/04-harness-tdd.md` con `specs/HU-001b/spec.md` |
+| Siguiente paso | Leer `docs/guias/05-construccion-calidad.md` y empezar HU-001a (Prisma + Neon + sesión) |
 
 ---
 
@@ -22,7 +22,7 @@ Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 - [x] 1 · Idea → `docs/ficha-idea.md`
 - [x] 2 · PRD → `docs/prd.md` + `docs/historias/`
 - [x] 3 · Spec y arquitectura → `specs/` + `docs/dominio.md` + `docs/arquitectura.md` + `docs/adr/` + esqueleto
-- [ ] 4 · Harness y primera historia con TDD
+- [x] 4 · Harness y primera historia con TDD
 - [ ] 5 · Construcción y calidad (historias en paralelo, revisión de PR, E2E)
 - [ ] 6 · Despliegue (CI, contenedor o plataforma, seguridad, observabilidad)
 
@@ -37,15 +37,22 @@ Lo que apareció pero no es de la tarea actual.
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
 - HU-001 se dividió en HU-001a (iniciar sesión) y HU-001b (configurar canchas). Al estimar, decidir si HU-002 se parte.
-- Si HU-001b pesa al construirla, separar "renombrar y eliminar canchas".
+- HU-001a (iniciar sesión) sin construir: se hace en la fase 5, con Prisma, Neon y la primera migración.
+- Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
+- Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
-- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales, nombres repetidos) al construir HU-001b.
-- Cuando llegue Vitest (fase 4), añadir una verificación de que la regla de ESLint de `src/dominio` sigue bloqueando imports prohibidos.
+- Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.
 - Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001b).
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-001b-configurar-canchas · HU-001b con TDD y cierre de la fase 4 · 2026-12-06
+- Entregable: harness comprobado; Vitest configurado (`npm test`) con guardarraíl de límites del dominio; HU-001b en `src/dominio` con 17 tests de escenario más 3 de R3, todos en verde; prueba de fuego hecha (romper R9 hizo fallar 2 tests).
+- Decisiones: zona horaria fija en los tests, pero el dominio calcula con −05:00 explícito porque Vercel corre en UTC (17/17 en UTC, Tokio y Bogotá); `@types/node` subido a ^24 para instalar Vitest; rojo con firmas vacías que lanzan "No implementado" para que cada escenario falle por separado; "reservas futuras" = activas que aún no terminan.
+- Aprendí: la prueba de fuego y el revisor encuentran cosas distintas: la primera confirma que los tests detectan una regla rota; el revisor encontró un bug que ningún escenario cubría (nombres con espacios) y tests que pasarían con código incorrecto. Verde no garantiza tests buenos.
+- Pendiente: tests débiles de la revisión, reserva de hoy ya terminada, normalización del link, HU-001a sin construir.
 
 ### docs/partir-hu-001 · Dividir HU-001 · 2026-12-06
 - Entregable: `docs/historias/HU-001a-iniciar-sesion.md` (8 escenarios) y `HU-001b-configurar-canchas.md` (17), con sus specs en `specs/HU-001a/` y `specs/HU-001b/`; referencias actualizadas en PRD, historias, dominio, ADR y `CLAUDE.md`.

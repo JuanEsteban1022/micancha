@@ -33,7 +33,7 @@
 - **Despliegue:** **Vercel** (plan Hobby) para la app y Neon para la base de datos.
 - **Gestor de paquetes:** npm.
 - **Estilos:** Tailwind CSS (decidido al crear el esqueleto, 2026-12-05).
-- **Versiones fijadas al crear el esqueleto** (`create-next-app@latest`, 2026-12-05): Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, ESLint 10 y TypeScript 5. El bundler es **Turbopack**, el predeterminado de Next 16, que usa `next build`. Tailwind se integra con `@tailwindcss/turbopack` en `next.config.ts`, sin PostCSS.
+- **Versiones fijadas al crear el esqueleto** (`create-next-app@latest`, 2026-12-05): Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, ESLint 10 y TypeScript 5. En la fase 4 se añadió Vitest 5.1.2 y se subió `@types/node` de ^20 (generador) a ^24, porque Vitest exige 22 o 24 en adelante y el Node local es 26. El bundler es **Turbopack**, el predeterminado de Next 16, que usa `next build`. Tailwind se integra con `@tailwindcss/turbopack` en `next.config.ts`, sin PostCSS.
 - **Opciones del generador que se mantienen en `next.config.ts`:** `cacheComponents` y `partialPrefetching`, ambas activas por defecto en Next 16.5. Se revisan cuando se construya la primera página con datos (HU-001b). Antes de tocarlas hay que leer `AGENTS.md` y la documentación de `node_modules/next/dist/docs/`.
 
 ## Alternativas consideradas

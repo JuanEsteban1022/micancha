@@ -11,7 +11,8 @@
 ## Stack y comandos
 - Stack: Next.js (App Router) + TypeScript · Prisma + PostgreSQL (Neon) · Vitest + Playwright · Vercel · decidido en `docs/adr/0001-stack.md`
 - Instalar: `npm install`
-- Pruebas: `npm test` (Vitest) **(pendiente: se crea en la fase 4, paso 3)**
+- Pruebas: `npm test` (Vitest, una vez) · `npm run test:watch` (modo observación). Tests en `src/**/*.test.ts` y `tests/**/*.test.ts`; zona horaria fija America/Bogota (`vitest.config.mts`).
+- Guardarraíl de arquitectura: `tests/arquitectura/limites-del-dominio.test.ts` falla si `src/dominio` puede importar Next, React, Prisma o `app`. No lo cambies para que pase.
 - E2E: `npm run test:e2e` (Playwright) **(pendiente: fase 4 o 5)**
 - Lint: `npm run lint`
 - Compilar: `npm run build`
