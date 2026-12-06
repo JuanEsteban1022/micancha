@@ -1,6 +1,6 @@
 import type { Jornada, ReservaExistente } from "./cancha";
 import type { Complejo } from "./complejo";
-import type { Turno } from "./turnos";
+import { turnosDeCancha, type Turno } from "./turnos";
 
 export type VistaPublica =
   | { mensaje: string }
@@ -8,8 +8,14 @@ export type VistaPublica =
 
 /** Lo que ve un cliente en el link público para una jornada (R1, R2). Sin datos personales. */
 export function vistaPublica(complejo: Complejo, jornada: Jornada, reservas: readonly ReservaExistente[]): VistaPublica {
-  void complejo;
-  void jornada;
-  void reservas;
-  throw new Error("No implementado");
+  if (complejo.canchas.length === 0) {
+    return { mensaje: "Este complejo aún no tiene horarios disponibles" };
+  }
+  return {
+    canchas: complejo.canchas.map((cancha) => ({
+      nombre: cancha.nombre,
+      duracionMinutos: cancha.duracionMinutos,
+      turnos: turnosDeCancha(cancha, jornada, reservas),
+    })),
+  };
 }
