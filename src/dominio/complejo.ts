@@ -14,13 +14,22 @@ const limpiarNombre = (nombre: string) => nombre.trim();
 
 /** Raíz del agregado Complejo: protege canchas, horarios y link (docs/dominio.md). */
 export class Complejo {
-  private readonly lista: Cancha[] = [];
-  private siguienteId = 1;
+  private readonly lista: Cancha[];
 
-  private constructor(readonly nombre: string) {}
+  private constructor(
+    readonly nombre: string,
+    canchas: readonly Cancha[] = [],
+  ) {
+    this.lista = canchas.map((cancha) => ({ ...cancha }));
+  }
 
   static crear(datos: { nombre: string }): Complejo {
     return new Complejo(datos.nombre);
+  }
+
+  /** Reconstruye el complejo con el estado guardado en la base (canchas activas, con sus ids). */
+  static reconstruir(datos: { nombre: string; canchas: readonly Cancha[] }): Complejo {
+    return new Complejo(datos.nombre, datos.canchas);
   }
 
   /** Link fijo derivado del nombre (R1). La normalización completa (tildes, repetidos) está pendiente. */
@@ -44,7 +53,8 @@ export class Complejo {
     }
     validarHorario(datos);
 
-    const cancha: Cancha = { ...datos, nombre, id: `cancha-${this.siguienteId++}` };
+    // UUID: no choca con los ids de las canchas que vienen de la base.
+    const cancha: Cancha = { ...datos, nombre, id: crypto.randomUUID() };
     this.lista.push(cancha);
     return { ...cancha };
   }
@@ -91,7 +101,8 @@ export class Complejo {
   private buscar(nombre: string): Cancha {
     const cancha = this.lista.find((c) => c.nombre === limpiarNombre(nombre));
     if (!cancha) {
-      throw new Error(`No existe la cancha "${nombre}" en el complejo`);
+      // Pasa si otra pestaña la eliminó o la renombró: el dueño debe ver un mensaje, no un error técnico.
+      throw new ErrorDeDominio("Esa cancha ya no existe. Recarga la página");
     }
     return cancha;
   }

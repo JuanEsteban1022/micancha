@@ -158,6 +158,7 @@ Escenario: Eliminar una cancha con reservas futuras
 | Cierre muy tarde tras medianoche | El horario cruza la medianoche y el cierre es posterior a las 06:00 | "Si cierras después de medianoche, la hora de cierre debe ser máximo las 06:00" |
 | Duración no permitida | La duración no es 60 ni 90 | "La duración del turno debe ser de 60 o 90 minutos" |
 | Cancha con reservas futuras | Se intenta eliminar una cancha con reservas futuras activas | "No puedes eliminar una cancha con reservas futuras. Cancélalas primero" |
+| Cancha que ya no existe | Se edita o elimina una cancha que otra pestaña eliminó o renombró (añadido tras la revisión del 2026-12-07; no es un escenario Gherkin) | "Esa cancha ya no existe. Recarga la página" |
 
 Mensaje informativo (no es error): un complejo sin canchas muestra en el link público "Este complejo aún no tiene horarios disponibles" (R2).
 
