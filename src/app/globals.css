@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Identidad visual de MiCancha: "cancha deportiva" (decidido con el usuario el 2026-12-07).
+   Verde césped, líneas blancas de cancha y amarillo de acento (balón / tarjeta). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-cesped-50: #effaf2;
+  --color-cesped-100: #d8f2df;
+  --color-cesped-200: #b1e4c0;
+  --color-cesped-500: #1f9d4c;
+  --color-cesped-600: #17803d;
+  --color-cesped-700: #126632;
+  --color-cesped-800: #0f5129;
+  --color-cesped-900: #0b3d1f;
+  --color-amarillo-300: #fde047;
+  --color-amarillo-400: #facc15;
+  --color-amarillo-500: #eab308;
+  --color-tiza: #f8faf7;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-cuerpo);
+  --font-display: var(--font-titulos);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-tiza);
+  color: #13201a;
+}
+
+/* Fondo de césped con franjas de corte y líneas de cancha (círculo central y línea media). */
+.fondo-cancha {
+  background-color: var(--color-cesped-800);
+  background-image:
+    radial-gradient(circle at 50% 120%, transparent 0 62px, rgb(255 255 255 / 0.35) 63px 65px, transparent 66px),
+    linear-gradient(to bottom, transparent calc(100% - 2px), rgb(255 255 255 / 0.35) 0),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 48px, transparent 48px 96px);
 }

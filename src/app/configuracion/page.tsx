@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import { cargarComplejo } from "@/datos/complejos";
 import { prisma } from "@/datos/prisma";
+import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 import { SLUG_COMPLEJO_PILOTO } from "./complejo-actual";
 import { CopiarLink, FormularioNuevaCancha, TarjetaDeCancha } from "./formularios";
 
@@ -11,11 +12,18 @@ import { CopiarLink, FormularioNuevaCancha, TarjetaDeCancha } from "./formulario
 
 export default function Configuracion() {
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-8">
-      <Suspense fallback={<p className="text-zinc-500">Cargando configuración…</p>}>
-        <ContenidoDeConfiguracion />
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <>
+          <Encabezado antetitulo="Configuración" titulo="Cargando…" volverA="/" />
+          <Contenido>
+            <p className="text-cesped-800">Cargando configuración…</p>
+          </Contenido>
+        </>
+      }
+    >
+      <ContenidoDeConfiguracion />
+    </Suspense>
   );
 }
 
@@ -24,9 +32,14 @@ async function ContenidoDeConfiguracion() {
   const cargado = await cargarComplejo(prisma(), SLUG_COMPLEJO_PILOTO);
   if (!cargado) {
     return (
-      <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
-        No existe el complejo del piloto. Ejecuta <code>npm run db:sembrar</code>.
-      </p>
+      <>
+        <Encabezado antetitulo="Configuración" titulo="MiCancha" volverA="/" />
+        <Contenido>
+          <Aviso tono="alerta">
+            No existe el complejo del piloto. Ejecuta <code>npm run db:sembrar</code>.
+          </Aviso>
+        </Contenido>
+      </>
     );
   }
 
@@ -37,29 +50,34 @@ async function ContenidoDeConfiguracion() {
 
   return (
     <>
-      <header className="mb-6">
-        <p className="text-sm font-medium text-emerald-700">Configuración</p>
-        <h1 className="text-2xl font-bold">{cargado.complejo.nombre}</h1>
-      </header>
+      <Encabezado antetitulo="Configuración" titulo={cargado.complejo.nombre} volverA="/" />
+      <Contenido>
+        <div className="space-y-6">
+          <Tarjeta className="space-y-3">
+            <TituloSeccion>Tu link de reservas</TituloSeccion>
+            <p className="text-sm text-cesped-800">Compártelo por WhatsApp: tus clientes ven los horarios libres y reservan solos.</p>
+            <CopiarLink link={link} />
+            <Link href={cargado.complejo.linkPublico} className="inline-block text-sm font-semibold text-cesped-700 underline">
+              Ver como cliente →
+            </Link>
+          </Tarjeta>
 
-      <section className="mb-8 space-y-2">
-        <h2 className="font-semibold">Tu link de reservas</h2>
-        <p className="text-sm text-zinc-600">Compártelo por WhatsApp: tus clientes ven los horarios libres.</p>
-        <CopiarLink link={link} />
-        <Link href={cargado.complejo.linkPublico} className="text-sm text-emerald-700 underline">
-          Ver como cliente
-        </Link>
-      </section>
+          <section className="space-y-3">
+            <div className="flex items-baseline justify-between">
+              <TituloSeccion>Tus canchas</TituloSeccion>
+              <span className="font-display text-lg font-bold text-cesped-700">{cargado.canchas.length} de 3</span>
+            </div>
+            {cargado.canchas.length === 0 && (
+              <Aviso>Todavía no tienes canchas. Agrega la primera abajo.</Aviso>
+            )}
+            {cargado.canchas.map((cancha) => (
+              <TarjetaDeCancha key={cancha.id} cancha={cancha} />
+            ))}
+          </section>
 
-      <section className="mb-8 space-y-3">
-        <h2 className="font-semibold">Canchas ({cargado.canchas.length} de 3)</h2>
-        {cargado.canchas.length === 0 && <p className="text-sm text-zinc-600">Todavía no tienes canchas.</p>}
-        {cargado.canchas.map((cancha) => (
-          <TarjetaDeCancha key={cancha.id} cancha={cancha} />
-        ))}
-      </section>
-
-      <FormularioNuevaCancha />
+          {cargado.canchas.length < 3 && <FormularioNuevaCancha />}
+        </div>
+      </Contenido>
     </>
   );
 }

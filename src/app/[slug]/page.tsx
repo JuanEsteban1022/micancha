@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { vistaPublicaDelComplejo } from "@/datos/complejos";
 import { prisma } from "@/datos/prisma";
 import { esJornadaValida, etiquetaCorta, etiquetaLarga, hoyEnColombia, jornadasDesde } from "@/app/lib/fechas";
+import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 
 // Link público del complejo (HU-001b R1, R2). Sin datos personales.
 // La reserva desde aquí llega con HU-002.
@@ -18,11 +19,18 @@ interface Props {
 
 export default function LinkPublico({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-8">
-      <Suspense fallback={<p className="text-zinc-500">Cargando horarios…</p>}>
-        <Horarios params={params} searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <>
+          <Encabezado antetitulo="Reserva tu cancha" titulo="Cargando…" volverA="/" />
+          <Contenido>
+            <p className="text-cesped-800">Cargando horarios…</p>
+          </Contenido>
+        </>
+      }
+    >
+      <Horarios params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -41,60 +49,66 @@ async function Horarios({ params, searchParams }: Props) {
 
   return (
     <>
-      <header className="mb-6">
-        <p className="text-sm font-medium text-emerald-700">Reserva tu cancha</p>
-        <h1 className="text-2xl font-bold">{nombre}</h1>
-      </header>
-
-      {"mensaje" in vista ? (
-        <p className="rounded-lg border border-zinc-200 bg-white p-4 text-zinc-600">{vista.mensaje}</p>
-      ) : (
-        <>
-          <nav aria-label="Días" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
-            {jornadas.map((jornada) => (
-              <Link
-                key={jornada}
-                href={`/${slug}?dia=${jornada}`}
-                aria-current={jornada === elegida ? "date" : undefined}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${
-                  jornada === elegida
-                    ? "border-emerald-700 bg-emerald-700 text-white"
-                    : "border-zinc-300 bg-white text-zinc-700 hover:border-emerald-700"
-                }`}
-              >
-                {jornada === hoy ? "Hoy" : etiquetaCorta(jornada)}
-              </Link>
-            ))}
+      <Encabezado antetitulo="Reserva tu cancha" titulo={nombre} volverA="/">
+        {"canchas" in vista && (
+          <nav aria-label="Días" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1">
+            {jornadas.map((jornada) => {
+              const activa = jornada === elegida;
+              return (
+                <Link
+                  key={jornada}
+                  href={`/${slug}?dia=${jornada}`}
+                  aria-current={activa ? "date" : undefined}
+                  className={`shrink-0 rounded-full px-4 py-2 font-display text-base font-bold uppercase tracking-wide transition-colors ${
+                    activa ? "bg-amarillo-400 text-cesped-900" : "bg-white/10 text-white hover:bg-white/20"
+                  }`}
+                >
+                  {jornada === hoy ? "Hoy" : etiquetaCorta(jornada)}
+                </Link>
+              );
+            })}
           </nav>
+        )}
+      </Encabezado>
 
-          <h2 className="mb-3 text-sm font-medium text-zinc-500 first-letter:uppercase">{etiquetaLarga(elegida)}</h2>
-
-          <div className="space-y-4">
-            {vista.canchas.map((cancha) => (
-              <section key={cancha.nombre} className="rounded-xl border border-zinc-200 bg-white p-4">
-                <h3 className="font-semibold">
-                  {cancha.nombre} <span className="font-normal text-zinc-500">· turnos de {cancha.duracionMinutos} min</span>
-                </h3>
-                {cancha.turnos.length === 0 ? (
-                  <p className="mt-2 text-sm text-zinc-500">No quedan horarios libres este día.</p>
-                ) : (
-                  <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {cancha.turnos.map((turno) => (
-                      <li
-                        key={turno.inicio}
-                        className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-2 text-center text-sm text-emerald-900"
-                      >
-                        {turno.inicio}
-                        <span className="block text-xs text-emerald-700">a {turno.fin}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-          </div>
-        </>
-      )}
+      <Contenido>
+        {"mensaje" in vista ? (
+          <Aviso>{vista.mensaje}</Aviso>
+        ) : (
+          <>
+            <p className="mb-4 font-display text-lg font-semibold uppercase tracking-wide text-cesped-700">
+              {etiquetaLarga(elegida)}
+            </p>
+            <div className="space-y-4">
+              {vista.canchas.map((cancha) => (
+                <Tarjeta key={cancha.nombre}>
+                  <div className="mb-3 flex items-baseline justify-between gap-2">
+                    <TituloSeccion>{cancha.nombre}</TituloSeccion>
+                    <span className="rounded-full bg-cesped-50 px-2.5 py-0.5 text-xs font-semibold text-cesped-700">
+                      Turnos de {cancha.duracionMinutos} min
+                    </span>
+                  </div>
+                  {cancha.turnos.length === 0 ? (
+                    <p className="text-sm text-cesped-800/70">No quedan horarios libres este día.</p>
+                  ) : (
+                    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {cancha.turnos.map((turno) => (
+                        <li
+                          key={turno.inicio}
+                          className="rounded-xl border-2 border-cesped-200 bg-cesped-50 px-2 py-2.5 text-center"
+                        >
+                          <span className="block font-display text-2xl font-bold leading-none text-cesped-800">{turno.inicio}</span>
+                          <span className="mt-1 block text-xs font-medium text-cesped-600">hasta {turno.fin}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Tarjeta>
+              ))}
+            </div>
+          </>
+        )}
+      </Contenido>
     </>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { Cancha } from "@/dominio";
+import { claseDeBoton, TituloSeccion } from "@/app/ui/componentes";
 import {
   accionEditarCancha,
   accionEliminarCancha,
@@ -11,43 +12,66 @@ import {
 
 const SIN_RESULTADO: ResultadoDeAccion = {};
 
+/** Horas válidas: en punto o y media (R6 de HU-001b). El selector evita escribir horas inválidas. */
+const HORAS = Array.from({ length: 48 }, (_, i) => {
+  const horas = String(Math.floor(i / 2)).padStart(2, "0");
+  return `${horas}:${i % 2 === 0 ? "00" : "30"}`;
+});
+
 function Mensaje({ resultado }: { resultado: ResultadoDeAccion }) {
   if (resultado.error) {
     return (
-      <p role="alert" className="text-sm text-red-700">
+      <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
         {resultado.error}
       </p>
     );
   }
   if (resultado.ok) {
     return (
-      <p role="status" className="text-sm text-emerald-700">
-        {resultado.ok}
+      <p role="status" className="rounded-lg bg-cesped-50 px-3 py-2 text-sm font-medium text-cesped-700">
+        ✓ {resultado.ok}
       </p>
     );
   }
   return null;
 }
 
-const claseCampo = "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base";
+const claseCampo =
+  "mt-1 w-full rounded-xl border-2 border-cesped-100 bg-white px-3 py-2.5 text-base text-cesped-900 focus:border-cesped-500 focus:outline-none";
+const claseEtiqueta = "text-sm font-semibold text-cesped-800";
 
-/** Campos de una cancha. Sin validación del navegador: las reglas y mensajes son los del dominio. */
+function SelectorDeHora({ nombre, valor }: { nombre: string; valor: string }) {
+  return (
+    <select name={nombre} defaultValue={valor} className={claseCampo}>
+      {HORAS.map((hora) => (
+        <option key={hora} value={hora}>
+          {hora}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Campos de una cancha. Las reglas y mensajes son los del dominio; el selector solo evita errores. */
 function CamposDeCancha({ cancha }: { cancha?: Cancha }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <label className="col-span-2 text-sm font-medium">
-        Nombre
+      <label className={`col-span-2 ${claseEtiqueta}`}>
+        Nombre de la cancha
         <input name="nombre" defaultValue={cancha?.nombre} placeholder="Cancha 1" className={claseCampo} />
       </label>
-      <label className="text-sm font-medium">
+      <label className={claseEtiqueta}>
         Abre
-        <input name="apertura" defaultValue={cancha?.apertura ?? "16:00"} placeholder="16:00" inputMode="numeric" className={claseCampo} />
+        <SelectorDeHora nombre="apertura" valor={cancha?.apertura ?? "16:00"} />
       </label>
-      <label className="text-sm font-medium">
+      <label className={claseEtiqueta}>
         Cierra
-        <input name="cierre" defaultValue={cancha?.cierre ?? "23:00"} placeholder="23:00" inputMode="numeric" className={claseCampo} />
+        <SelectorDeHora nombre="cierre" valor={cancha?.cierre ?? "23:00"} />
       </label>
-      <label className="col-span-2 text-sm font-medium">
+      <p className="col-span-2 -mt-1 text-xs text-cesped-700/80">
+        Si cierra después de medianoche (p. ej., 01:00), elige esa hora: se entiende que es del día siguiente.
+      </p>
+      <label className={`col-span-2 ${claseEtiqueta}`}>
         Duración del turno
         <select name="duracionMinutos" defaultValue={String(cancha?.duracionMinutos ?? 60)} className={claseCampo}>
           <option value="60">60 minutos</option>
@@ -58,16 +82,14 @@ function CamposDeCancha({ cancha }: { cancha?: Cancha }) {
   );
 }
 
-const claseBoton = "rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50";
-
 export function FormularioNuevaCancha() {
   const [resultado, accion, enviando] = useActionState(accionRegistrarCancha, SIN_RESULTADO);
   return (
-    <form action={accion} className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4">
-      <h2 className="font-semibold">Agregar cancha</h2>
+    <form action={accion} className="space-y-4 rounded-2xl border-2 border-dashed border-cesped-200 bg-white p-4">
+      <TituloSeccion>+ Agregar cancha</TituloSeccion>
       <CamposDeCancha />
       <Mensaje resultado={resultado} />
-      <button type="submit" disabled={enviando} className={`${claseBoton} bg-emerald-700 text-white`}>
+      <button type="submit" disabled={enviando} className={`${claseDeBoton("cancha")} w-full py-3`}>
         {enviando ? "Guardando…" : "Agregar cancha"}
       </button>
     </form>
@@ -81,15 +103,16 @@ export function TarjetaDeCancha({ cancha }: { cancha: Cancha }) {
 
   if (editando) {
     return (
-      <form action={editar} className="space-y-3 rounded-xl border border-emerald-300 bg-white p-4">
+      <form action={editar} className="space-y-4 rounded-2xl border-2 border-cesped-500 bg-white p-4">
+        <TituloSeccion>Editar {cancha.nombre}</TituloSeccion>
         <input type="hidden" name="nombreActual" value={cancha.nombre} />
         <CamposDeCancha cancha={cancha} />
         <Mensaje resultado={resultadoEdicion} />
         <div className="flex gap-2">
-          <button type="submit" disabled={guardando} className={`${claseBoton} bg-emerald-700 text-white`}>
-            {guardando ? "Guardando…" : "Guardar"}
+          <button type="submit" disabled={guardando} className={`${claseDeBoton("cancha")} flex-1`}>
+            {guardando ? "Guardando…" : "Guardar cambios"}
           </button>
-          <button type="button" onClick={() => setEditando(false)} className={`${claseBoton} border border-zinc-300`}>
+          <button type="button" onClick={() => setEditando(false)} className={claseDeBoton("secundario")}>
             Cerrar
           </button>
         </div>
@@ -98,33 +121,34 @@ export function TarjetaDeCancha({ cancha }: { cancha: Cancha }) {
   }
 
   return (
-    <article className="rounded-xl border border-zinc-200 bg-white p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-semibold">{cancha.nombre}</h3>
-          <p className="text-sm text-zinc-600">
+    <article className="overflow-hidden rounded-2xl border border-cesped-100 bg-white shadow-sm">
+      <div className="flex items-center gap-3 border-l-8 border-cesped-600 p-4">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-2xl font-bold uppercase leading-tight text-cesped-900">{cancha.nombre}</h3>
+          <p className="text-sm text-cesped-700">
             {cancha.apertura} a {cancha.cierre} · turnos de {cancha.duracionMinutos} min
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={() => setEditando(true)} className={`${claseBoton} border border-zinc-300`}>
-            Editar
+        <button type="button" onClick={() => setEditando(true)} className={claseDeBoton("secundario")}>
+          Editar
+        </button>
+        <form
+          action={eliminar}
+          onSubmit={(evento) => {
+            if (!confirm(`¿Eliminar "${cancha.nombre}"? Sus reservas pasadas se conservan.`)) evento.preventDefault();
+          }}
+        >
+          <input type="hidden" name="nombre" value={cancha.nombre} />
+          <button type="submit" disabled={eliminando} className={claseDeBoton("peligro")} aria-label={`Eliminar ${cancha.nombre}`}>
+            Eliminar
           </button>
-          <form
-            action={eliminar}
-            onSubmit={(evento) => {
-              if (!confirm(`¿Eliminar "${cancha.nombre}"? Sus reservas pasadas se conservan.`)) evento.preventDefault();
-            }}
-          >
-            <input type="hidden" name="nombre" value={cancha.nombre} />
-            <button type="submit" disabled={eliminando} className={`${claseBoton} border border-red-300 text-red-700`}>
-              Eliminar
-            </button>
-          </form>
-        </div>
+        </form>
       </div>
-      <Mensaje resultado={resultadoEliminacion} />
-      {resultadoEdicion.ok && <Mensaje resultado={resultadoEdicion} />}
+      {(resultadoEliminacion.error || resultadoEdicion.ok) && (
+        <div className="px-4 pb-4">
+          <Mensaje resultado={resultadoEliminacion.error ? resultadoEliminacion : resultadoEdicion} />
+        </div>
+      )}
     </article>
   );
 }
@@ -133,7 +157,9 @@ export function CopiarLink({ link }: { link: string }) {
   const [copiado, setCopiado] = useState(false);
   return (
     <div className="flex items-center gap-2">
-      <code className="min-w-0 flex-1 truncate rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm">{link}</code>
+      <code className="min-w-0 flex-1 truncate rounded-xl border-2 border-cesped-100 bg-cesped-50 px-3 py-2.5 text-sm text-cesped-900">
+        {link}
+      </code>
       <button
         type="button"
         onClick={async () => {
@@ -141,7 +167,7 @@ export function CopiarLink({ link }: { link: string }) {
           setCopiado(true);
           setTimeout(() => setCopiado(false), 2000);
         }}
-        className={`${claseBoton} shrink-0 bg-zinc-900 text-white`}
+        className={`${claseDeBoton("principal")} shrink-0`}
       >
         {copiado ? "¡Copiado!" : "Copiar"}
       </button>
