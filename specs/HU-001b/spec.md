@@ -111,7 +111,7 @@ Escenario: Eliminar una cancha con reservas futuras
 
 **Canchas**
 - **R3.** Un complejo tiene de 1 a 3 canchas, cada una con un nombre obligatorio y distinto.
-- **R4.** Una cancha se puede renombrar. Solo se puede eliminar si no tiene reservas futuras activas.
+- **R4.** Una cancha se puede renombrar. Solo se puede eliminar si no tiene reservas futuras activas. La eliminación es un **borrado lógico** (decidido el 2026-12-07): la cancha deja de aparecer, pero conserva sus reservas pasadas para el historial y las métricas del piloto, y su nombre se puede volver a usar.
 
 **Horario y turnos**
 - **R5.** Cada cancha tiene su propia hora de apertura, hora de cierre y duración del turno, que es de 60 o 90 minutos.

@@ -1,0 +1,107 @@
+// Esquema base de MiCancha (docs/dominio.md). Incluye todas las tablas del MVP para que las historias
+// en paralelo no choquen al tocar el esquema.
+//
+// IMPORTANTE: la regla "sin solapamiento" NO se puede expresar aquí. Vive solo en la migración SQL
+// (restricción EXCLUDE USING gist sobre Reserva). Nunca la borres; la verifica
+// tests/integracion/restriccion-solapamiento.test.ts.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EstadoReserva {
+  activa
+  cancelada
+}
+
+enum OrigenReserva {
+  link
+  manual
+}
+
+model Complejo {
+  id       String       @id @default(uuid())
+  nombre   String
+  /// Parte final del link público, p. ej. "canchas-el-potrero" (R1 de HU-001b).
+  slug     String       @unique
+  creadoEn DateTime     @default(now()) @db.Timestamptz(3)
+  canchas  Cancha[]
+  cuenta   CuentaDueno?
+}
+
+model Cancha {
+  id              String    @id @default(uuid())
+  complejoId      String
+  complejo        Complejo  @relation(fields: [complejoId], references: [id], onDelete: Restrict)
+  nombre          String
+  /// Hora "HH:MM" en hora de Colombia (:00 o :30).
+  apertura        String
+  /// Hora "HH:MM"; si es anterior a la apertura, cruza la medianoche (máximo 06:00).
+  cierre          String
+  /// 60 o 90.
+  duracionMinutos Int
+  /// Borrado lógico: una cancha eliminada conserva sus reservas pasadas (R4 de HU-001b).
+  eliminadaEn     DateTime? @db.Timestamptz(3)
+  reservas        Reserva[]
+
+  @@unique([complejoId, nombre], where: raw("\"eliminadaEn\" IS NULL"))
+}
+
+model Reserva {
+  id                String        @id @default(uuid())
+  canchaId          String
+  cancha            Cancha        @relation(fields: [canchaId], references: [id], onDelete: Restrict)
+  /// Instantes reales (timestamptz). La restricción de no solapamiento usa [inicio, fin).
+  inicio            DateTime      @db.Timestamptz(3)
+  fin               DateTime      @db.Timestamptz(3)
+  /// Fecha operativa: agrupa la noche bajo la fecha de apertura (R12 de HU-001b).
+  jornada           DateTime      @db.Date
+  estado            EstadoReserva @default(activa)
+  origen            OrigenReserva
+  clienteNombre     String
+  /// 10 dígitos, empieza por 3.
+  clienteCelular    String
+  clienteEquipo     String?
+  /// Autorización de tratamiento de datos (Ley 1581 de 2012).
+  autorizacionEn    DateTime      @db.Timestamptz(3)
+  /// Cuenta del dueño que registró la reserva a mano (HU-004); null si la hizo el cliente por el link.
+  creadaPorCuentaId String?
+  creadaPor         CuentaDueno?  @relation(fields: [creadaPorCuentaId], references: [id], onDelete: Restrict)
+  motivoCancelacion String?
+  canceladaEn       DateTime?     @db.Timestamptz(3)
+  creadaEn          DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([canchaId, jornada])
+}
+
+model CuentaDueno {
+  id               String    @id @default(uuid())
+  complejoId       String    @unique
+  complejo         Complejo  @relation(fields: [complejoId], references: [id], onDelete: Restrict)
+  correo           String?   @unique
+  celular          String?   @unique
+  hashContrasena   String
+  /// Intentos fallidos seguidos; se reinicia al iniciar sesión (R5 de HU-001a).
+  intentosFallidos Int       @default(0)
+  bloqueadaHasta   DateTime? @db.Timestamptz(3)
+  sesiones         Sesion[]
+  reservasCreadas  Reserva[]
+}
+
+model Sesion {
+  id         String      @id @default(uuid())
+  cuentaId   String
+  cuenta     CuentaDueno @relation(fields: [cuentaId], references: [id], onDelete: Cascade)
+  /// Hash del token de la cookie; el token en claro nunca se guarda.
+  hashToken  String      @unique
+  iniciadaEn DateTime    @default(now()) @db.Timestamptz(3)
+  /// iniciadaEn + 14 días (R3 de HU-001a).
+  venceEn    DateTime    @db.Timestamptz(3)
+  cerradaEn  DateTime?   @db.Timestamptz(3)
+}

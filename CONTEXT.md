@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `feat/hu-001b-configurar-canchas` (HU-001b en verde con TDD) |
-| Fecha | 2026-12-06 |
-| Siguiente paso | Leer `docs/guias/05-construccion-calidad.md` y empezar HU-001a (Prisma + Neon + sesión) |
+| Última tarea cerrada | `chore/persistencia` (Prisma + Neon, esquema base y restricción de no solapamiento) |
+| Fecha | 2026-12-07 |
+| Siguiente paso | Pantallas de HU-001b (configuración y link público) conectadas a la base: primera pantalla real |
 
 ---
 
@@ -28,7 +28,7 @@ Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 
 ## Stack
 
-Next.js + TypeScript full-stack, Prisma + PostgreSQL (Neon), sesión propia, Vitest + Playwright, desplegado en Vercel. Detalle en `docs/adr/0001-stack.md`.
+Next.js 16 + TypeScript full-stack, Prisma 7 + PostgreSQL (Neon, rama `pruebas` para integración), sesión propia, Vitest + Playwright, desplegado en Vercel. Detalle en `docs/adr/0001-stack.md`.
 
 ## Pendientes
 
@@ -37,7 +37,10 @@ Lo que apareció pero no es de la tarea actual.
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
 - HU-001 se dividió en HU-001a (iniciar sesión) y HU-001b (configurar canchas). Al estimar, decidir si HU-002 se parte.
-- HU-001a (iniciar sesión) sin construir: se hace en la fase 5, con Prisma, Neon y la primera migración.
+- HU-001a (iniciar sesión) sin construir: el esquema ya tiene `CuentaDueno` y `Sesion`.
+- **Cambiar la contraseña del rol `neondb_owner` en Neon (ramas `main` y `pruebas`)**: una cadena de conexión real se pegó en el chat el 2026-12-07. Actualizar el `.env` después.
+- Un test de integración falló una vez de 9 corridas (20 s, sin mensaje capturado; probable fallo puntual de conexión con Neon). Si se repite, capturar el error antes de tocar tiempos de espera.
+- No se pudo crear `.env.example`: la regla `Read(./.env.*)` de `.claude/settings.json` también lo bloquea. Las variables están documentadas en `CLAUDE.md`.
 - Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
@@ -47,6 +50,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### chore/persistencia · Prisma + Neon y restricción de no solapamiento · 2026-12-07
+- Entregable: Prisma 7.10.1 + adaptador de Neon; esquema base con las 5 tablas del MVP; 2 migraciones aplicadas a la base principal y a la de pruebas; restricción `Reserva_sin_solapamiento` (EXCLUDE USING gist) y 2 CHECK escritos a mano; `src/datos/prisma.ts`; 12 tests de integración (`npm run test:integracion`), incluida la concurrencia; guardarraíl del dominio ampliado a `src/datos` y `src/generated`.
+- Decisiones: Prisma fijado en 7.10.1 (el tag `latest` apuntaba a una candidata 8.0.0-rc); base de pruebas separada (rama `pruebas` de Neon); reglas críticas en SQL vigiladas por tests y prueba de fuego; borrado lógico de canchas para conservar el historial de reservas; tests de integración fuera de `npm test`.
+- Aprendí: la revisión encontró que `npm test` fallaba mientras yo lo reportaba en verde, por mirar solo la línea `Tests` y no `Test Files`; una cadena de conexión pegada en el chat es una credencial expuesta.
+- Pendiente: cambiar la contraseña de Neon; fallo intermitente de integración visto una vez; `.env.example` bloqueado por la regla de permisos.
 
 ### feat/hu-001b-configurar-canchas · HU-001b con TDD y cierre de la fase 4 · 2026-12-06
 - Entregable: harness comprobado; Vitest configurado (`npm test`) con guardarraíl de límites del dominio; HU-001b en `src/dominio` con 17 tests de escenario más 3 de R3, todos en verde; prueba de fuego hecha (romper R9 hizo fallar 2 tests).

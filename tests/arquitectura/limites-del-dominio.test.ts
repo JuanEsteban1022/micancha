@@ -22,6 +22,10 @@ describe("límites del dominio", () => {
     'import pagina from "@/app/page";',
     'import pagina from "../app/page";',
     'import layout from "../../app/layout";',
+    'import { PrismaClient } from "@/generated/prisma/client";',
+    'import { PrismaClient } from "../generated/prisma/client";',
+    'import { prisma } from "@/datos/prisma";',
+    'import { prisma } from "../datos/prisma";',
   ])("bloquea: %s", async (codigo) => {
     const errores = await erroresDeImport(codigo);
     expect(errores).toHaveLength(1);

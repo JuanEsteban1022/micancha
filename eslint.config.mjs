@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*", "@prisma/*", "@/app", "@/app/*", "**/app", "**/app/**"],
+              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*", "@prisma/*", "@/app", "@/app/*", "**/app", "**/app/**", "@/generated/*", "@/generated/**", "**/generated/**", "@/datos", "@/datos/*", "**/datos", "**/datos/**"],
               message: "src/dominio es TypeScript puro: no puede importar Next.js, React, Prisma ni la UI.",
             },
           ],
@@ -29,6 +29,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cliente generado por Prisma.
+    "src/generated/**",
   ]),
 ]);
 

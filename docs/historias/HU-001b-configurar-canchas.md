@@ -14,7 +14,7 @@
 - La cuenta del piloto se crea por fuera e incluye el nombre del complejo.
 - El link público es fijo y se deriva del nombre del complejo (p. ej., termina en `/canchas-el-potrero`). No se edita en el MVP.
 - Al configurar, el dueño ve el link público de su complejo para compartirlo.
-- El dueño registra de 1 a 3 canchas, cada una con un nombre distinto. Puede renombrarlas. Solo puede eliminar una cancha si no tiene reservas futuras activas.
+- El dueño registra de 1 a 3 canchas, cada una con un nombre distinto. Puede renombrarlas. Solo puede eliminar una cancha si no tiene reservas futuras activas. Eliminar es un borrado lógico: la cancha deja de aparecer, pero conserva sus reservas pasadas y su nombre se puede volver a usar.
 - **Por cancha:** horario de apertura (hora de inicio y de cierre) y duración del turno (60 o 90 minutos).
 - Las horas de apertura y cierre van en punto o y media (:00 o :30).
 - El horario puede cruzar la medianoche (p. ej., de 18:00 a 01:00). En ese caso el cierre es máximo a las 06:00. La apertura y el cierre no pueden ser iguales.

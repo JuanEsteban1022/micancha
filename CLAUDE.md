@@ -17,13 +17,17 @@
 - Lint: `npm run lint`
 - Compilar: `npm run build`
 - Levantar en local: `npm run dev`
-- Migraciones: `npx prisma migrate dev` **(pendiente: se crea con la primera historia que guarde datos)**. La restricción de no solapamiento se escribe a mano en SQL (`--create-only`); nunca la borres.
+- Integración (Neon, base de pruebas): `npm run test:integracion`. Aplica las migraciones a `DATABASE_URL_PRUEBAS` y **borra sus datos**.
+- Base de datos: `npm run db:migrar` (crear y aplicar migración en la principal) · `npm run db:estado` · `npm run db:generar` (también corre en `postinstall`).
+- Migraciones nuevas: `npx prisma migrate dev --create-only --name <nombre>`, revisar el SQL y luego `npm run db:migrar`. Hay restricciones escritas a mano en SQL (`Reserva_sin_solapamiento`, `Reserva_fin_despues_de_inicio`, `CuentaDueno_correo_o_celular`), marcadas "NO BORRAR" en `prisma/migrations/`: nunca las borres (las vigila `tests/integracion/`). Si `migrate dev` no puede preguntar (entorno no interactivo), genera el SQL con `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`.
+- Variables en `.env` (no lo leas ni lo subas; lo llena el usuario): `DATABASE_URL` (Neon con pooler, la app), `DIRECT_URL` (sin pooler, migraciones), `DATABASE_URL_PRUEBAS` (rama `pruebas` de Neon, sin pooler).
+- Prisma 7 bloquea a los agentes en comandos destructivos (`migrate reset`, `db push --force-reset`): pide consentimiento explícito al usuario y nunca lo inventes.
 - No ejecutes un comando marcado como pendiente: todavía no existe.
 
 ## Código
 - `src/dominio/`: reglas del negocio en TypeScript puro (turnos, jornadas, horario, reservas). No importa Next.js, React, Prisma ni `src/app`: lo bloquea ESLint (`eslint.config.mjs`). Términos de `docs/dominio.md`.
 - `src/app/`: UI y servidor de Next.js (App Router): link público, parte privada del dueño, Server Actions o route handlers que llaman al dominio.
-- Acceso a datos con Prisma: fuera de `src/dominio`; se crea con la primera historia que guarde datos (HU-001b o HU-001a).
+- `src/datos/`: acceso a datos con Prisma 7 + adaptador de Neon (`prisma()` para la app, `crearClientePrisma()` para pruebas). El esquema está en `prisma/schema.prisma`; el cliente se genera en `src/generated/prisma` (ignorado en git). `src/dominio` no puede importar ni `src/datos` ni `src/generated`: lo bloquea ESLint.
 - Estilos con Tailwind CSS (`src/app/globals.css`).
 - Next.js 16: lee `AGENTS.md` antes de escribir código de Next; esta versión cambia APIs y convenciones.
 
