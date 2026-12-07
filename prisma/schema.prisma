@@ -6,8 +6,9 @@
 // tests/integracion/restriccion-solapamiento.test.ts.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -45,9 +46,11 @@ model Cancha {
   cierre          String
   /// 60 o 90.
   duracionMinutos Int
+  /// Borrado lógico: una cancha eliminada conserva sus reservas pasadas (R4 de HU-001b).
+  eliminadaEn     DateTime? @db.Timestamptz(3)
   reservas        Reserva[]
 
-  @@unique([complejoId, nombre])
+  @@unique([complejoId, nombre], where: raw("\"eliminadaEn\" IS NULL"))
 }
 
 model Reserva {

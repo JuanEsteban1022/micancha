@@ -10,8 +10,9 @@ export function crearClientePrisma(connectionString: string): PrismaClient {
   return new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
 }
 
-// Una sola instancia por proceso: cada PrismaClient abre su propio pool de conexiones.
-// En desarrollo, Next.js recarga los módulos; guardarla en globalThis evita abrir pools de más.
+// Una sola instancia por proceso, en desarrollo y en producción: cada PrismaClient abre su propio
+// pool de conexiones. En Vercel, la instancia se reutiliza entre invocaciones de la misma función.
+// En desarrollo, Next.js recarga los módulos: guardarla en globalThis evita abrir pools de más.
 const globalConPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 /** Cliente de la app. Usa DATABASE_URL (Neon con pooler); Next.js carga .env automáticamente. */

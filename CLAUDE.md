@@ -19,7 +19,7 @@
 - Levantar en local: `npm run dev`
 - Integración (Neon, base de pruebas): `npm run test:integracion`. Aplica las migraciones a `DATABASE_URL_PRUEBAS` y **borra sus datos**.
 - Base de datos: `npm run db:migrar` (crear y aplicar migración en la principal) · `npm run db:estado` · `npm run db:generar` (también corre en `postinstall`).
-- Migraciones nuevas: `npx prisma migrate dev --create-only --name <nombre>`, revisar el SQL y luego `npm run db:migrar`. La restricción `Reserva_sin_solapamiento` vive solo en `prisma/migrations/*_base/migration.sql`: nunca la borres (la vigila `tests/integracion/`).
+- Migraciones nuevas: `npx prisma migrate dev --create-only --name <nombre>`, revisar el SQL y luego `npm run db:migrar`. Hay restricciones escritas a mano en SQL (`Reserva_sin_solapamiento`, `Reserva_fin_despues_de_inicio`, `CuentaDueno_correo_o_celular`), marcadas "NO BORRAR" en `prisma/migrations/`: nunca las borres (las vigila `tests/integracion/`). Si `migrate dev` no puede preguntar (entorno no interactivo), genera el SQL con `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`.
 - Variables en `.env` (no lo leas ni lo subas; lo llena el usuario): `DATABASE_URL` (Neon con pooler, la app), `DIRECT_URL` (sin pooler, migraciones), `DATABASE_URL_PRUEBAS` (rama `pruebas` de Neon, sin pooler).
 - Prisma 7 bloquea a los agentes en comandos destructivos (`migrate reset`, `db push --force-reset`): pide consentimiento explícito al usuario y nunca lo inventes.
 - No ejecutes un comando marcado como pendiente: todavía no existe.

@@ -35,7 +35,7 @@ Usa solo términos del PRD. Si propones uno nuevo, márcalo con *(nuevo)*.
 | Complejo | entidad | id, nombre, link público (fijo, derivado del nombre), canchas |
 | Cuenta del dueño | entidad | id, complejo, correo, celular, contraseña (cifrada), intentos fallidos seguidos, bloqueado hasta |
 | Sesión | entidad | id, cuenta del dueño, inicio, vencimiento (inicio + 14 días), cerrada |
-| Cancha | entidad | id, nombre, horario, duración del turno |
+| Cancha | entidad | id, nombre, horario, duración del turno, eliminada en (borrado lógico: conserva sus reservas pasadas) |
 | Reserva | entidad | id, cancha, inicio real, fin real, jornada, cliente, origen, autorización de datos, estado (activa / cancelada), motivo de cancelación |
 | Horario | valor | apertura y cierre (HH:MM en :00 o :30), cruza medianoche (sí/no). Apertura ≠ cierre; si cruza la medianoche, cierre ≤ 06:00 |
 | Duración del turno | valor | minutos: 60 o 90 |

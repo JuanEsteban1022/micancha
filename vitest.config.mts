@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+    // Los de integración necesitan red y BORRAN la base de pruebas: solo con `npm run test:integracion`.
+    exclude: ["tests/integracion/**", "node_modules/**"],
     env: { TZ: "America/Bogota" },
   },
 });
