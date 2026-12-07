@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `feat/hu-005-cancelar-reserva`: construir HU-005 con TDD |
-| Última tarea cerrada | `docs/spec-hu-005` (spec de HU-005, sin preguntas abiertas) |
+| Tarea en curso | — |
+| Última tarea cerrada | `feat/hu-005-cancelar-reserva` (cancelar una reserva; las 5 historias del MVP construidas) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Crear `feat/hu-005-cancelar-reserva` y construir HU-005 con TDD desde `specs/HU-005/spec.md`; después la prueba E2E con Playwright |
+| Siguiente paso | Prueba E2E con Playwright (cierre de la fase 5, ver `docs/guias/05-construccion-calidad.md`); después la fase 6 (despliegue) |
 
 ---
 
@@ -50,6 +50,7 @@ Lo que apareció pero no es de la tarea actual.
 - Sesiones: limpiar de la base las sesiones vencidas o cerradas; riesgo aceptado por la spec (R5): 5 fallos cada 15 min mantienen bloqueado al dueño (el script de cuenta lo desbloquea); limitar intentos por IP al desplegar.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
+- Diseño: el contenido de las páginas ocupa todo el ancho (cambio del usuario) y la cabecera mantiene `max-w-5xl`; en pantallas muy anchas no quedan alineados. Decidir si se igualan.
 - Prueba E2E de la agenda con sesión (fase 5: Playwright).
 - HU-001b: una reserva **en curso** (empezó y no ha terminado) impide eliminar su cancha, y HU-005 no deja cancelarla; el mensaje "Cancélalas primero" no sirve en ese caso. Hay que esperar a que termine. Revisar el mensaje (hallado en la revisión de la spec de HU-005).
 - Pruebas de pantalla de HU-005 con Playwright: botón "Cancelar" solo en reservas que no han empezado, sugerencias del motivo, conservar lo escrito tras un error y volver a la agenda con el mensaje (spec §7).
@@ -61,6 +62,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-005-cancelar-reserva · Cancelar una reserva (HU-005) · 2026-12-07
+- Entregable: botón "Cancelar" en las reservas de la agenda que no han empezado y pantalla `/agenda/AAAA-MM-DD/cancelar` con resumen, motivo y sugerencias; dominio `cancelacion.ts`; repositorio `cancelarReserva` (atómico) y `leerReservaParaCancelar`. 6 escenarios con su test; 197 tests unitarios y 61 de integración en verde. Probado por el usuario en el navegador. Revisada por el subagente revisor. Con esto, las 5 historias del MVP están construidas.
+- Decisiones: cancelación atómica (la base solo cambia la reserva si sigue activa, sin empezar y del complejo); si no cambia nada, se relee para dar el mensaje correcto; la cancelada no se borra (conserva datos, motivo y hora); el aviso lee la reserva por id; las sugerencias llegan desde el servidor. Cambio de diseño del usuario: el contenido de las páginas ocupa todo el ancho, porque así se ve mejor la información.
+- Aprendí: una prueba de fuego confirmó que, sin la condición atómica, una segunda pestaña sobrescribía el motivo; revisar `git status` antes de cada commit, porque un `git add src` metió en la rama un cambio que no era de la tarea.
+- Pendiente: pruebas de pantalla con Playwright; alinear la cabecera con el contenido en pantallas muy anchas.
 
 ### docs/spec-hu-005 · Spec de HU-005 (cancelar una reserva) · 2026-12-07
 - Entregable: `specs/HU-005/spec.md` (6 escenarios idénticos a la historia, todos con hora y horario; reglas R1–R12 con R3a, R4a, R10a y R11a; sección 7 separada entre servidor y E2E; sin preguntas abiertas). Revisada por el subagente revisor.
