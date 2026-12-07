@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `chore/persistencia`: Prisma + Neon, esquema base y restricción de no solapamiento |
-| Última tarea cerrada | `feat/hu-001b-configurar-canchas` (HU-001b en verde con TDD) |
-| Fecha | 2026-12-06 |
-| Siguiente paso | Leer `docs/guias/05-construccion-calidad.md` y empezar HU-001a (Prisma + Neon + sesión) |
+| Tarea en curso | — |
+| Última tarea cerrada | `chore/persistencia` (Prisma + Neon, esquema base y restricción de no solapamiento) |
+| Fecha | 2026-12-07 |
+| Siguiente paso | Pantallas de HU-001b (configuración y link público) conectadas a la base: primera pantalla real |
 
 ---
 
@@ -28,7 +28,7 @@ Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 
 ## Stack
 
-Next.js + TypeScript full-stack, Prisma + PostgreSQL (Neon), sesión propia, Vitest + Playwright, desplegado en Vercel. Detalle en `docs/adr/0001-stack.md`.
+Next.js 16 + TypeScript full-stack, Prisma 7 + PostgreSQL (Neon, rama `pruebas` para integración), sesión propia, Vitest + Playwright, desplegado en Vercel. Detalle en `docs/adr/0001-stack.md`.
 
 ## Pendientes
 
@@ -50,6 +50,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### chore/persistencia · Prisma + Neon y restricción de no solapamiento · 2026-12-07
+- Entregable: Prisma 7.10.1 + adaptador de Neon; esquema base con las 5 tablas del MVP; 2 migraciones aplicadas a la base principal y a la de pruebas; restricción `Reserva_sin_solapamiento` (EXCLUDE USING gist) y 2 CHECK escritos a mano; `src/datos/prisma.ts`; 12 tests de integración (`npm run test:integracion`), incluida la concurrencia; guardarraíl del dominio ampliado a `src/datos` y `src/generated`.
+- Decisiones: Prisma fijado en 7.10.1 (el tag `latest` apuntaba a una candidata 8.0.0-rc); base de pruebas separada (rama `pruebas` de Neon); reglas críticas en SQL vigiladas por tests y prueba de fuego; borrado lógico de canchas para conservar el historial de reservas; tests de integración fuera de `npm test`.
+- Aprendí: la revisión encontró que `npm test` fallaba mientras yo lo reportaba en verde, por mirar solo la línea `Tests` y no `Test Files`; una cadena de conexión pegada en el chat es una credencial expuesta.
+- Pendiente: cambiar la contraseña de Neon; fallo intermitente de integración visto una vez; `.env.example` bloqueado por la regla de permisos.
 
 ### feat/hu-001b-configurar-canchas · HU-001b con TDD y cierre de la fase 4 · 2026-12-06
 - Entregable: harness comprobado; Vitest configurado (`npm test`) con guardarraíl de límites del dominio; HU-001b en `src/dominio` con 17 tests de escenario más 3 de R3, todos en verde; prueba de fuego hecha (romper R9 hizo fallar 2 tests).
