@@ -35,15 +35,15 @@ async function Horarios({ params, searchParams }: Props) {
   const jornadas = jornadasDesde(hoy, DIAS_VISIBLES);
   const elegida = typeof dia === "string" && esJornadaValida(dia) && jornadas.includes(dia) ? dia : hoy;
 
-  const complejo = await prisma().complejo.findUnique({ where: { slug }, select: { nombre: true } });
-  const vista = await vistaPublicaDelComplejo(prisma(), slug, elegida);
-  if (!complejo || !vista) notFound();
+  const publica = await vistaPublicaDelComplejo(prisma(), slug, elegida);
+  if (!publica) notFound();
+  const { nombre, vista } = publica;
 
   return (
     <>
       <header className="mb-6">
         <p className="text-sm font-medium text-emerald-700">Reserva tu cancha</p>
-        <h1 className="text-2xl font-bold">{complejo.nombre}</h1>
+        <h1 className="text-2xl font-bold">{nombre}</h1>
       </header>
 
       {"mensaje" in vista ? (

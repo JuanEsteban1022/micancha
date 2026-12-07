@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { crearClientePrisma } from "@/datos/prisma";
 import {
   cargarComplejo,
+  editarCancha,
   eliminarCancha,
   reconfigurarCancha,
   registrarCancha,
@@ -112,12 +113,57 @@ describe("repositorio de complejos (HU-001b)", () => {
     const cancha = await registrarCancha(db, SLUG, { nombre: "Cancha 1", apertura: "16:00", cierre: "20:00", duracionMinutos: 60 });
     await reservaActiva(cancha.id, "2026-12-10T18:00", "2026-12-10T19:00");
 
-    const vista = await vistaPublicaDelComplejo(db, SLUG, "2026-12-10");
+    const publica = await vistaPublicaDelComplejo(db, SLUG, "2026-12-10");
 
+    expect(publica?.nombre).toBe("Canchas El Potrero");
+    const vista = publica?.vista;
     expect(vista && "canchas" in vista ? vista.canchas[0].turnos.map((t) => t.inicio) : []).toEqual([
       "16:00",
       "17:00",
       "19:00",
     ]);
+  });
+
+  it("una reserva a las 00:00 del día siguiente ocupa el turno de medianoche de la jornada anterior", async () => {
+    const cancha = await registrarCancha(db, SLUG, { nombre: "Cancha 3", apertura: "22:00", cierre: "01:00", duracionMinutos: 60 });
+    await reservaActiva(cancha.id, "2026-12-11T00:00", "2026-12-11T01:00");
+
+    const vista = (await vistaPublicaDelComplejo(db, SLUG, "2026-12-10"))?.vista;
+
+    expect(vista && "canchas" in vista ? vista.canchas[0].turnos.map((t) => t.inicio) : []).toEqual(["22:00", "23:00"]);
+  });
+
+  it("editar es todo o nada: si el nombre nuevo es inválido, el horario no cambia", async () => {
+    await registrarCancha(db, SLUG, { nombre: "Cancha 1", apertura: "16:00", cierre: "23:00", duracionMinutos: 60 });
+    await registrarCancha(db, SLUG, { nombre: "Cancha 2", apertura: "16:00", cierre: "23:00", duracionMinutos: 60 });
+
+    await expect(
+      editarCancha(db, SLUG, "Cancha 1", { nombre: "Cancha 2", apertura: "17:00", cierre: "23:00", duracionMinutos: 90 }),
+    ).rejects.toThrow("Ya tienes una cancha con ese nombre");
+
+    const cancha1 = (await cargarComplejo(db, SLUG))?.canchas.find((c) => c.nombre === "Cancha 1");
+    expect(cancha1).toMatchObject({ apertura: "16:00", duracionMinutos: 60 });
+  });
+
+  it("editar cambia nombre y horario a la vez", async () => {
+    await registrarCancha(db, SLUG, { nombre: "Cancha 1", apertura: "16:00", cierre: "23:00", duracionMinutos: 60 });
+
+    await editarCancha(db, SLUG, "Cancha 1", { nombre: "Cancha Sintética", apertura: "17:00", cierre: "23:00", duracionMinutos: 90 });
+
+    expect((await cargarComplejo(db, SLUG))?.canchas).toMatchObject([
+      { nombre: "Cancha Sintética", apertura: "17:00", duracionMinutos: 90 },
+    ]);
+  });
+
+  it("dos registros simultáneos con el mismo nombre: uno entra y el otro recibe el mensaje de negocio", async () => {
+    const resultados = await Promise.allSettled([
+      registrarCancha(db, SLUG, { nombre: "Cancha 1", apertura: "16:00", cierre: "23:00", duracionMinutos: 60 }),
+      registrarCancha(db, SLUG, { nombre: "Cancha 1", apertura: "16:00", cierre: "23:00", duracionMinutos: 60 }),
+    ]);
+
+    expect(resultados.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const rechazo = resultados.find((r): r is PromiseRejectedResult => r.status === "rejected");
+    expect(String(rechazo?.reason)).toContain("Ya tienes una cancha con ese nombre");
+    expect(rechazo?.reason?.name).toBe("ErrorDeDominio");
   });
 });

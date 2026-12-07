@@ -2,6 +2,7 @@
 // deja que el dominio aplique las reglas y guarda el resultado. Las reglas viven en src/dominio.
 import {
   Complejo,
+  ErrorDeDominio,
   vistaPublica,
   type Cancha,
   type ConfiguracionDeHorario,
@@ -49,20 +50,66 @@ async function cargarOFallar(db: PrismaClient, slug: string): Promise<ComplejoCa
   return cargado;
 }
 
+/**
+ * Si dos pestañas guardan el mismo nombre a la vez, el dominio no lo ve (cada una cargó el complejo
+ * antes) y lo frena el índice único de la base (P2002). Se traduce al mismo mensaje de negocio (R3).
+ */
+async function conNombreUnico<T>(operacion: () => Promise<T>): Promise<T> {
+  try {
+    return await operacion();
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      throw new ErrorDeDominio("Ya tienes una cancha con ese nombre");
+    }
+    throw error;
+  }
+}
+
 export async function registrarCancha(db: PrismaClient, slug: string, datos: DatosDeCancha): Promise<Cancha> {
   const { id: complejoId, complejo } = await cargarOFallar(db, slug);
   const cancha = complejo.registrarCancha(datos);
-  await db.cancha.create({
-    data: {
-      id: cancha.id,
-      complejoId,
-      nombre: cancha.nombre,
-      apertura: cancha.apertura,
-      cierre: cancha.cierre,
-      duracionMinutos: cancha.duracionMinutos,
-    },
-  });
+  await conNombreUnico(() =>
+    db.cancha.create({
+      data: {
+        id: cancha.id,
+        complejoId,
+        nombre: cancha.nombre,
+        apertura: cancha.apertura,
+        cierre: cancha.cierre,
+        duracionMinutos: cancha.duracionMinutos,
+      },
+    }),
+  );
   return cancha;
+}
+
+/**
+ * Edita nombre y horario a la vez, todo o nada: el dominio valida los dos cambios en memoria
+ * y solo entonces se guarda, en una sola escritura.
+ */
+export async function editarCancha(
+  db: PrismaClient,
+  slug: string,
+  nombreActual: string,
+  cambios: DatosDeCancha,
+): Promise<void> {
+  const { complejo } = await cargarOFallar(db, slug);
+  const { id } = complejo.cancha(nombreActual);
+  complejo.reconfigurarCancha(nombreActual, cambios);
+  complejo.renombrarCancha(nombreActual, cambios.nombre);
+  const editada = complejo.canchas.find((c) => c.id === id);
+  if (!editada) return;
+  await conNombreUnico(() =>
+    db.cancha.update({
+      where: { id },
+      data: {
+        nombre: editada.nombre,
+        apertura: editada.apertura,
+        cierre: editada.cierre,
+        duracionMinutos: editada.duracionMinutos,
+      },
+    }),
+  );
 }
 
 export async function reconfigurarCancha(
@@ -107,7 +154,7 @@ export async function vistaPublicaDelComplejo(
   db: PrismaClient,
   slug: string,
   jornada: Jornada,
-): Promise<VistaPublica | null> {
+): Promise<{ nombre: string; vista: VistaPublica } | null> {
   const cargado = await cargarComplejo(db, slug);
   if (!cargado) return null;
 
@@ -121,7 +168,7 @@ export async function vistaPublicaDelComplejo(
       inicio: { lt: new Date(inicioDeJornada.getTime() + 2 * MS_POR_DIA) },
     },
   });
-  return vistaPublica(cargado.complejo, jornada, reservas.map(aReservaExistente));
+  return { nombre: cargado.complejo.nombre, vista: vistaPublica(cargado.complejo, jornada, reservas.map(aReservaExistente)) };
 }
 
 async function reservasActivasDesde(db: PrismaClient, canchaIds: string[], ahora: Date): Promise<ReservaExistente[]> {

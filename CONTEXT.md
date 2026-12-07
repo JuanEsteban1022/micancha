@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `feat/hu-001b-pantallas`: pantallas de configuración y link público conectadas a la base |
 | Última tarea cerrada | `chore/persistencia` (Prisma + Neon, esquema base y restricción de no solapamiento) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Pantallas de HU-001b (configuración y link público) conectadas a la base: primera pantalla real |
@@ -45,7 +45,12 @@ Lo que apareció pero no es de la tarea actual.
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.
-- Revisar `cacheComponents` y `partialPrefetching` de `next.config.ts` con la primera página con datos (HU-001b).
+- Pasada de diseño visual (identidad, colores, tipografía) cuando el flujo ver horarios → reservar esté completo (después de HU-002). Hoy los estilos son mínimos a propósito.
+- `/configuracion` y sus Server Actions sin autenticación hasta HU-001a (R13): no desplegar así.
+- El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.
+- Ruta inexistente del link público devuelve HTTP 200 con la página de no encontrado (streaming de Next 16).
+- El link se arma desde el nombre del complejo y la ruta busca por `slug`: usar `slug` en HU-001a; reservar `configuracion` como slug; URL pública por variable de entorno al desplegar.
+- Ocultar los turnos ya pasados en el link público (regla de HU-002).
 
 ## Bitácora
 

@@ -101,7 +101,8 @@ export class Complejo {
   private buscar(nombre: string): Cancha {
     const cancha = this.lista.find((c) => c.nombre === limpiarNombre(nombre));
     if (!cancha) {
-      throw new Error(`No existe la cancha "${nombre}" en el complejo`);
+      // Pasa si otra pestaña la eliminó o la renombró: el dueño debe ver un mensaje, no un error técnico.
+      throw new ErrorDeDominio("Esa cancha ya no existe. Recarga la página");
     }
     return cancha;
   }

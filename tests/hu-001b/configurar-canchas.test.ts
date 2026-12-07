@@ -229,3 +229,11 @@ describe("HU-001b · reglas adicionales", () => {
     esperarRechazo(() => complejo.renombrarCancha("Cancha 2", "Cancha 1 "), "Ya tienes una cancha con ese nombre");
   });
 });
+
+describe("HU-001b · cancha que ya no existe", () => {
+  it("operar sobre una cancha que ya no existe da un mensaje para el dueño", () => {
+    const complejo = complejoConCanchas(["Cancha 1", "16:00", "23:00", 60]);
+
+    esperarRechazo(() => complejo.renombrarCancha("Cancha 9", "Cancha 2"), "Esa cancha ya no existe. Recarga la página");
+  });
+});
