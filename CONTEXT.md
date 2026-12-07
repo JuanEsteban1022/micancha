@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `feat/hu-001a-iniciar-sesion`: construir HU-001a con TDD |
 | Última tarea cerrada | `feat/hu-002-reservar` (HU-002: reservar desde el link, de punta a punta) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Spec y construcción de HU-001a (iniciar sesión del dueño), para proteger `/configuracion`; luego HU-003, HU-004 y HU-005 |
