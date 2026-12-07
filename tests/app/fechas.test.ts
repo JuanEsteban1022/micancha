@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { esJornadaValida, hoyEnColombia, jornadasDesde } from "@/app/lib/fechas";
+import { esJornadaValida, hoyEnColombia, jornadasDesde, partesDeJornada } from "@/app/lib/fechas";
 
 // Fechas de pantalla en hora de Colombia, sin depender de la zona horaria del servidor.
 describe("fechas en hora de Colombia", () => {
@@ -23,5 +23,10 @@ describe("fechas en hora de Colombia", () => {
     expect(esJornadaValida("2026-12-10")).toBe(true);
     expect(esJornadaValida("10/12/2026")).toBe(false);
     expect(esJornadaValida(undefined)).toBe(false);
+  });
+
+  it("separa la jornada en día de la semana, número y mes para las pestañas", () => {
+    expect(partesDeJornada("2026-12-10")).toEqual({ diaSemana: "jue", dia: "10", mes: "dic" });
+    expect(partesDeJornada("2027-01-03")).toEqual({ diaSemana: "dom", dia: "3", mes: "ene" });
   });
 });

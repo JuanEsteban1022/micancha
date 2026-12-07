@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/spec-hu-002` (spec de HU-002, sin preguntas abiertas) |
+| Última tarea cerrada | `feat/diseno-visual` (identidad "cancha deportiva", botón Volver, selector de horas) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Crear `feat/hu-002-reservar` y construir HU-002 con TDD desde `specs/HU-002/spec.md` (incluye el selector de horas en la configuración) |
+| Siguiente paso | Retomar la rama `feat/hu-002-reservar` (creada, vacía) y construir HU-002 con TDD desde `specs/HU-002/spec.md`, con los componentes de `src/app/ui/` |
 
 ---
 
@@ -45,18 +45,23 @@ Lo que apareció pero no es de la tarea actual.
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.
-- Pasada de diseño visual (identidad, colores, tipografía) cuando el flujo ver horarios → reservar esté completo (después de HU-002). Hoy los estilos son mínimos a propósito.
 - `/configuracion` y sus Server Actions sin autenticación hasta HU-001a (R13): no desplegar así.
 - El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.
 - Ruta inexistente del link público devuelve HTTP 200 con la página de no encontrado (streaming de Next 16).
 - El link se arma desde el nombre del complejo y la ruta busca por `slug`: usar `slug` en HU-001a; reservar `configuracion` como slug; URL pública por variable de entorno al desplegar.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
-- Configuración de canchas: cambiar los campos de texto de apertura y cierre por un **selector de horas** (00:00 a 23:30, cada 30 min) para evitar errores. Hacerlo con HU-002.
+- Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/diseno-visual · Identidad visual "cancha deportiva" · 2026-12-07
+- Entregable: estilo "cancha deportiva" (verde césped, líneas de cancha en CSS, amarillo de acento, títulos Barlow Condensed); componentes en `src/app/ui/` (encabezado, tarjetas, botones, avisos, balón); botón Volver; selector de horas en la configuración; pantallas que aprovechan el ancho (7 días en fila, canchas lado a lado, configuración en dos columnas). Revisión de accesibilidad aplicada (contraste de campos y textos, foco visible, objetivos táctiles).
+- Decisiones: estilo elegido por el usuario entre tres; diseño antes de HU-002 para que sus pantallas nazcan con el estilo; botón Volver en todas las pantallas; selector de horas para evitar horas inválidas.
+- Aprendí: un "detalle de diseño" (ocultar el formulario con 3 canchas) cambió el comportamiento y dejó inalcanzable un escenario de la spec; ni los tests ni yo lo vimos, lo detectó la revisión. Los cambios visuales también se comprueban contra la spec.
+- Pendiente: logo real; probar en celulares reales.
 
 ### docs/spec-hu-002 · Spec de HU-002 (reservar desde el link) · 2026-12-07
 - Entregable: `specs/HU-002/spec.md` (6 secciones, 9 escenarios copiados de la historia, 7 errores con mensaje exacto, sin preguntas abiertas); notas de la historia HU-002 y regla R2a en la spec de HU-001b.

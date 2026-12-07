@@ -17,18 +17,6 @@ export function jornadasDesde(jornada: Jornada, cantidad: number): Jornada[] {
   return Array.from({ length: cantidad }, (_, i) => hoyEnColombia(new Date(mediodia + i * MS_POR_DIA)));
 }
 
-/** "jue 10 dic" */
-export function etiquetaCorta(jornada: Jornada): string {
-  return new Intl.DateTimeFormat("es-CO", {
-    timeZone: ZONA,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  })
-    .format(new Date(`${jornada}T12:00:00-05:00`))
-    .replaceAll(".", "");
-}
-
 /** "jueves 10 de diciembre" */
 export function etiquetaLarga(jornada: Jornada): string {
   return new Intl.DateTimeFormat("es-CO", {
@@ -41,4 +29,17 @@ export function etiquetaLarga(jornada: Jornada): string {
 
 export function esJornadaValida(valor: string | undefined): valor is Jornada {
   return !!valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) && !Number.isNaN(new Date(`${valor}T12:00:00-05:00`).getTime());
+}
+
+/** Partes de la jornada para las pestañas de días: { diaSemana: "jue", dia: "10", mes: "dic" }. */
+export function partesDeJornada(jornada: Jornada): { diaSemana: string; dia: string; mes: string } {
+  const partes = new Intl.DateTimeFormat("es-CO", {
+    timeZone: ZONA,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).formatToParts(new Date(`${jornada}T12:00:00-05:00`));
+  const parte = (tipo: Intl.DateTimeFormatPartTypes) =>
+    (partes.find((p) => p.type === tipo)?.value ?? "").replaceAll(".", "").toLowerCase();
+  return { diaSemana: parte("weekday"), dia: parte("day"), mes: parte("month") };
 }
