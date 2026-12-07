@@ -7,11 +7,11 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Campo | Valor |
 |---|---|
 | Producto | MiCancha |
-| Fase | 5 · Construcción y calidad |
-| Tarea en curso | `chore/revision-ia`: revisión con IA de los PR en GitHub Actions |
-| Última tarea cerrada | `test/e2e-playwright` (E2E del flujo principal y de la doble reserva; arreglo de HU-002) |
+| Fase | 6 · Despliegue |
+| Tarea en curso | — |
+| Última tarea cerrada | `chore/revision-ia` (revisión con IA de los PR; fase 5 completa) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Revisión con IA de los PR en GitHub Actions (`chore/revision-ia`; el usuario ejecuta `/install-github-app` y crea el secreto `CLAUDE_CODE_OAUTH_TOKEN`); con eso se cierra la fase 5. Después, fase 6 (despliegue) |
+| Siguiente paso | Fase 6: leer `docs/guias/06-despliegue.md` y proponer el plan (decidir antes el hosting: Vercel Hobby no es comercial, ver Pendientes y ADR-0001) |
 
 ---
 
@@ -23,7 +23,7 @@ Guías en [`docs/guias/`](docs/guias/README.md). Marca cada fase al cerrarla.
 - [x] 2 · PRD → `docs/prd.md` + `docs/historias/`
 - [x] 3 · Spec y arquitectura → `specs/` + `docs/dominio.md` + `docs/arquitectura.md` + `docs/adr/` + esqueleto
 - [x] 4 · Harness y primera historia con TDD
-- [ ] 5 · Construcción y calidad (historias en paralelo, revisión de PR, E2E)
+- [x] 5 · Construcción y calidad (historias en paralelo, revisión de PR, E2E)
 - [ ] 6 · Despliegue (CI, contenedor o plataforma, seguridad, observabilidad)
 
 ## Stack
@@ -63,6 +63,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### chore/revision-ia · Revisión con IA de los PR (cierre de la fase 5) · 2026-12-07
+- Entregable: `.github/workflows/revision-ia.yml`: en cada PR, `anthropics/claude-code-action@v1` revisa contra `specs/` y `CLAUDE.md` y publica un comentario en español (solo puede leer el PR y comentar). Secreto `CLAUDE_CODE_OAUTH_TOKEN` creado con `/install-github-app`. Se quitaron los dos workflows que añadió el asistente (`chore/cerrar-revision-ia`). Con esto, la fase 5 está completa: los Must en `main`, la E2E en verde y la revisión con IA en los PR.
+- Decisiones: una sola revisión con IA por PR (la nuestra, en español); se quitaron la revisión duplicada en inglés y el asistente `@claude` del asistente de instalación.
+- Aprendí: por seguridad, la acción solo corre si el workflow ya existe idéntico en `main`, así que el PR que lo añade no se revisa a sí mismo; `/install-github-app` abre su propio PR con workflows: hay que revisarlo antes de fusionarlo.
+- Pendiente: ninguno nuevo.
 
 ### test/e2e-playwright · E2E del flujo principal y de la doble reserva · 2026-12-07
 - Entregable: `npm run test:e2e` (Playwright) con dos pruebas: el flujo principal (el dueño configura una cancha, un cliente reserva desde el link, el dueño lo ve en la agenda, registra otra a mano y cancela la del cliente) y la doble reserva (dos clientes, el mismo turno: solo uno lo obtiene). Arreglo de HU-002 hallado por la E2E. 204 tests unitarios, 61 de integración y 2 E2E en verde. Revisada por el subagente revisor.
