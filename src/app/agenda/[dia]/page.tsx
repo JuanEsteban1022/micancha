@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { cargarAgenda } from "@/datos/agenda";
+import { leerReservaParaCancelar } from "@/datos/cancelaciones";
 import { prisma } from "@/datos/prisma";
-import { agendaDelDia, avisoDeReservaRegistrada, jornadaPedidaOHoy, sumarDias } from "@/dominio";
+import { agendaDelDia, avisoDeReservaCancelada, avisoDeReservaRegistrada, jornadaPedidaOHoy, sumarDias } from "@/dominio";
 import { etiquetaLarga } from "@/app/lib/fechas";
 import { exigirSesion } from "@/app/lib/sesion";
 import { Aviso, claseDeBoton, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
@@ -36,7 +37,7 @@ export default function AgendaDelDia({ params, searchParams }: Props) {
 async function ContenidoDelDia({ params, searchParams }: Props) {
   const { slug } = await exigirSesion(); // sin sesión, a /ingresar; lee la cookie en cada visita
   const { dia } = await params;
-  const { registrada } = await searchParams;
+  const { registrada, cancelada } = await searchParams;
   const ahora = new Date();
   const jornada = jornadaPedidaOHoy(dia, ahora); // fecha inválida → hoy (contrato)
 
@@ -45,7 +46,12 @@ async function ContenidoDelDia({ params, searchParams }: Props) {
   const agenda = agendaDelDia({ canchas: datos.canchas, reservas: datos.reservas, ahora, jornada });
   const hayReservas = agenda.canchas.some((c) => c.entradas.some((e) => e.estado === "ocupado"));
   // HU-004 R10: tras registrar llega solo el id; el mensaje se arma con la reserva manual guardada.
-  const aviso = avisoDeReservaRegistrada(agenda, typeof registrada === "string" ? registrada : undefined);
+  const aviso =
+    avisoDeReservaRegistrada(agenda, typeof registrada === "string" ? registrada : undefined) ??
+    // HU-005 R11a: la cancelada no está en la agenda; se lee por id, solo del complejo de la sesión.
+    (typeof cancelada === "string"
+      ? avisoDeReservaCancelada(await leerReservaParaCancelar(prisma(), slug, cancelada), jornada)
+      : undefined);
 
   return (
     <>
@@ -96,6 +102,7 @@ async function ContenidoDelDia({ params, searchParams }: Props) {
                           key={`${entrada.inicioReal.toISOString()}-${entrada.estado}`}
                           entrada={entrada}
                           registrarEn={`/agenda/${jornada}/registrar?cancha=${cancha.id}&inicio=${entrada.inicio}`}
+                          cancelarEn={`/agenda/${jornada}/cancelar?reserva=${entrada.reserva?.id ?? ""}`}
                         />
                       ))}
                     </ul>
