@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/spec-hu-004` (spec de HU-004, sin preguntas abiertas) |
+| Última tarea cerrada | `feat/hu-004-reserva-manual` (reserva manual del dueño) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Crear `feat/hu-004-reserva-manual` y construir HU-004 con TDD desde `specs/HU-004/spec.md`; después HU-005 |
+| Siguiente paso | Spec de HU-005 (cancelar una reserva) y luego construirla; después la prueba E2E con Playwright |
 
 ---
 
@@ -59,6 +59,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-004-reserva-manual · Reserva manual del dueño (HU-004) · 2026-12-07
+- Entregable: botón "Registrar" en los turnos libres de la agenda del día y formulario `/agenda/AAAA-MM-DD/registrar`; dominio `reserva-manual.ts`; repositorio `guardarReservaManual` (origen manual, `autorizacionEn`, `creadaPorCuentaId`). 10 escenarios con su test; 170 tests unitarios y 53 de integración en verde. Probado por el usuario en el navegador. Revisada por el subagente revisor.
+- Decisiones: la validación de los datos del cliente es una sola función para el link y la reserva manual, con sus propios mensajes; tras el rechazo de la base se relee quién ganó el turno para nombrarlo; tras registrar, la dirección solo lleva el id y el aviso sale solo si la reserva es manual; "Registrar" solo en turnos libres sin empezar, hasta hoy + 90 jornadas.
+- Aprendí: una carrera se prueba de forma determinista metiendo la reserva rival justo antes de guardar (extensión de Prisma); una fecha que llega del formulario se valida como fecha real, porque JavaScript convierte "30 de febrero" en el 2 de marzo sin avisar.
+- Pendiente: pruebas de pantalla con Playwright; el revisor no pudo leer las guías de Next sobre `redirect`.
 
 ### docs/spec-hu-004 · Spec de HU-004 (reserva manual) · 2026-12-07
 - Entregable: `specs/HU-004/spec.md` (10 escenarios idénticos a la historia, todos con hora y horario; reglas R1–R11 con R1a, R2a, R4a, R6a, R7a, R7b y R10a; sección 7 separada entre servidor y E2E; sin preguntas abiertas). Revisada por el subagente revisor.

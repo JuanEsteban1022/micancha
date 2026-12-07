@@ -45,6 +45,15 @@ export class Complejo {
     return { ...this.buscar(nombre) };
   }
 
+  /** HU-004 R1a: la cancha por su id; si no está entre las activas, el mismo mensaje que por nombre. */
+  canchaPorId(id: string): Cancha {
+    const cancha = this.lista.find((c) => c.id === id);
+    if (!cancha) {
+      throw new ErrorDeDominio("Esa cancha ya no existe. Recarga la página");
+    }
+    return { ...cancha };
+  }
+
   registrarCancha(datos: DatosDeCancha): Cancha {
     const nombre = limpiarNombre(datos.nombre);
     this.validarNombre(nombre);

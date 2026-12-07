@@ -35,6 +35,8 @@ export interface EntradaDeAgenda {
   estado: "libre" | "ocupado";
   /** Ya empezó (R3c): se muestra en gris. */
   pasado: boolean;
+  /** HU-004 R4: libre, sin empezar y de una cancha activa: tiene botón "Registrar". */
+  registrable: boolean;
   reserva?: { id: string; nombre: string; celular: string; equipo: string | null; origen: "link" | "manual" };
 }
 
@@ -62,6 +64,8 @@ export interface DatosDeAgenda {
 }
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
+/** HU-004 R5: el dueño registra hasta 90 jornadas después de hoy. */
+export const JORNADAS_DE_RESERVA_MANUAL = 90;
 const DESFASE_COLOMBIA_MS = 5 * 60 * 60 * 1000; // UTC−5 fijo
 const JORNADA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -85,14 +89,20 @@ export function sumarDias(jornada: Jornada, dias: number): Jornada {
   return new Date(new Date(`${jornada}T12:00:00Z`).getTime() + dias * MS_POR_DIA).toISOString().slice(0, 10);
 }
 
+/** "2026-12-10" es una fecha real; "2027-02-30" o "2026-12-10x" no. */
+export function esFechaReal(valor: string | undefined): valor is Jornada {
+  const partes = valor ? JORNADA.exec(valor) : null;
+  if (!partes) return false;
+  const [anio, mes, dia] = partes.slice(1).map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
+}
+
 /** La jornada de la dirección si es una fecha real entre 2020 y 2100; si no, hoy (R6a). */
 export function jornadaPedidaOHoy(valor: string | undefined, ahora: Date): Jornada {
-  const partes = valor ? JORNADA.exec(valor) : null;
-  if (partes) {
-    const [anio, mes, dia] = partes.slice(1).map(Number);
-    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
-    const existe = fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
-    if (existe && anio >= 2020 && anio <= 2100) return valor as Jornada;
+  if (esFechaReal(valor)) {
+    const anio = Number(valor.slice(0, 4));
+    if (anio >= 2020 && anio <= 2100) return valor;
   }
   return jornadaDeHoy(ahora);
 }
@@ -105,6 +115,7 @@ function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgend
     finReal: reserva.finReal,
     estado: "ocupado",
     pasado: reserva.inicioReal <= ahora,
+    registrable: false,
     reserva: {
       id: reserva.id,
       nombre: nombreCompleto(reserva.cliente.nombre, reserva.cliente.apellido),
@@ -115,8 +126,10 @@ function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgend
   };
 }
 
-function entradaLibre(turno: Turno, ahora: Date): EntradaDeAgenda {
-  return { ...turno, estado: "libre", pasado: turno.inicioReal <= ahora };
+function entradaLibre(turno: Turno, ahora: Date, dentroDelLimite: boolean): EntradaDeAgenda {
+  const pasado = turno.inicioReal <= ahora;
+  // Solo llegan aquí turnos de canchas activas en hoy o en el futuro (R7b); HU-004 R4 y R5.
+  return { ...turno, estado: "libre", pasado, registrable: !pasado && dentroDelLimite };
 }
 
 const seSolapan = (turno: Turno, reserva: ReservaDeAgenda) =>
@@ -129,6 +142,7 @@ export function agendaDelDia(datos: DatosDeAgenda & { jornada: Jornada }): Agend
   const { canchas, reservas, ahora, jornada } = datos;
   const hoy = jornadaDeHoy(ahora);
   const esPasada = jornada < hoy;
+  const dentroDelLimite = jornada <= sumarDias(hoy, JORNADAS_DE_RESERVA_MANUAL);
   const activasDelDia = reservas.filter((r) => r.estado === "activa" && r.jornada === jornada);
 
   const enAgenda: CanchaEnAgenda[] = [];
@@ -153,7 +167,7 @@ export function agendaDelDia(datos: DatosDeAgenda & { jornada: Jornada }): Agend
     // R7b: hoy y futuro, grilla del horario vigente; cada reserva con sus horas reales tapa los turnos que pisa.
     const libres = turnosDeCancha(cancha, jornada, [])
       .filter((turno) => !suyas.some((r) => seSolapan(turno, r)))
-      .map((turno) => entradaLibre(turno, ahora));
+      .map((turno) => entradaLibre(turno, ahora, dentroDelLimite));
     const ocupadas = suyas.map((r) => entradaDeReserva(r, ahora));
     enAgenda.push({ id: cancha.id, nombre: cancha.nombre, eliminada: false, entradas: [...libres, ...ocupadas].sort(porInicio) });
   }
@@ -171,3 +185,4 @@ export function agendaDelDia(datos: DatosDeAgenda & { jornada: Jornada }): Agend
 export function agendaDeLaSemana(datos: DatosDeAgenda & { desde: Jornada }): AgendaDelDia[] {
   return Array.from({ length: 7 }, (_, i) => agendaDelDia({ ...datos, jornada: sumarDias(datos.desde, i) }));
 }
+

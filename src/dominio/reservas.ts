@@ -22,7 +22,7 @@ export interface ReservaNueva {
   inicioReal: Date;
   finReal: Date;
   cliente: { nombre: string; apellido: string; celular: string; equipo: string | null };
-  origen: "link";
+  origen: "link" | "manual";
   autorizacionEn: Date;
 }
 
@@ -60,35 +60,52 @@ export function normalizarCelular(celular: string): string {
 const CELULAR_COLOMBIANO = /^3\d{9}$/;
 const MAXIMO_DE_CARACTERES = 40; // R2b
 
-function seSolapan(turno: { inicioReal: Date; finReal: Date }, reserva: ReservaExistente): boolean {
+export function seSolapan(turno: { inicioReal: Date; finReal: Date }, reserva: ReservaExistente): boolean {
   return reserva.inicioReal < turno.finReal && reserva.finReal > turno.inicioReal;
 }
 
-/** Valida una solicitud del link público contra las reglas de HU-002 (R2–R8). */
-export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReserva, contexto: ContextoDeReserva): ReservaNueva {
-  const nombre = solicitud.cliente.nombre.trim();
+export type DatosDelCliente = ReservaNueva["cliente"];
+
+/**
+ * Valida y limpia los datos del cliente (HU-002 R2, R2a, R2b; HU-004 R2). Los mensajes de nombre y
+ * apellido vacíos cambian según quién escribe: el cliente en el link o el dueño (HU-004 R2a).
+ */
+export function validarDatosDelCliente(
+  cliente: { nombre: string; apellido: string; celular: string; equipo?: string },
+  vacios: { nombre: string; apellido: string },
+): DatosDelCliente {
+  const nombre = cliente.nombre.trim();
   if (nombre === "") {
-    throw new ErrorDeDominio("Escribe tu nombre");
+    throw new ErrorDeDominio(vacios.nombre);
   }
   if (nombre.length > MAXIMO_DE_CARACTERES) {
     throw new ErrorDeDominio("El nombre puede tener máximo 40 caracteres");
   }
   // R2: el apellido evita reservas solo con un nombre común como "Juan".
-  const apellido = solicitud.cliente.apellido.trim();
+  const apellido = cliente.apellido.trim();
   if (apellido === "") {
-    throw new ErrorDeDominio("Escribe tu apellido");
+    throw new ErrorDeDominio(vacios.apellido);
   }
   if (apellido.length > MAXIMO_DE_CARACTERES) {
     throw new ErrorDeDominio("El apellido puede tener máximo 40 caracteres");
   }
-  const equipo = solicitud.cliente.equipo?.trim() || null;
+  const equipo = cliente.equipo?.trim() || null;
   if (equipo && equipo.length > MAXIMO_DE_CARACTERES) {
     throw new ErrorDeDominio("El equipo puede tener máximo 40 caracteres");
   }
-  const celular = normalizarCelular(solicitud.cliente.celular);
+  const celular = normalizarCelular(cliente.celular);
   if (!CELULAR_COLOMBIANO.test(celular)) {
     throw new ErrorDeDominio("Escribe un celular de 10 dígitos que empiece por 3");
   }
+  return { nombre, apellido, celular, equipo };
+}
+
+/** Valida una solicitud del link público contra las reglas de HU-002 (R2–R8). */
+export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReserva, contexto: ContextoDeReserva): ReservaNueva {
+  const { nombre, apellido, celular, equipo } = validarDatosDelCliente(solicitud.cliente, {
+    nombre: "Escribe tu nombre",
+    apellido: "Escribe tu apellido",
+  });
   if (!solicitud.autorizaDatos) {
     throw new ErrorDeDominio("Debes aceptar la autorización de tratamiento de datos para reservar");
   }
@@ -126,7 +143,7 @@ export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReser
 }
 
 /** "jueves 10 de diciembre": el día de la jornada (para un turno de medianoche, el día en que abrió). */
-function diaDeLaJornada(jornada: Jornada): string {
+export function diaDeLaJornada(jornada: Jornada): string {
   return new Intl.DateTimeFormat("es-CO", {
     timeZone: "America/Bogota",
     weekday: "long",

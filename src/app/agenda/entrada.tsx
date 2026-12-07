@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { enlacesDeContacto, type EntradaDeAgenda } from "@/dominio";
 
 // Un turno de la agenda del día: libre, u ocupado con los datos del cliente (HU-003 R3, R3b, R3c).
-export function EntradaDelDia({ entrada }: { entrada: EntradaDeAgenda }) {
+export function EntradaDelDia({ entrada, registrarEn }: { entrada: EntradaDeAgenda; registrarEn: string }) {
   const atenuada = entrada.pasado ? "opacity-60" : "";
 
   if (entrada.estado === "libre" || !entrada.reserva) {
@@ -9,6 +10,16 @@ export function EntradaDelDia({ entrada }: { entrada: EntradaDeAgenda }) {
       <li className={`flex items-center gap-3 rounded-xl border border-dashed border-cesped-200 px-3 py-2 ${atenuada}`}>
         <span className="font-display text-xl font-bold text-cesped-700">{entrada.inicio}</span>
         <span className="text-sm text-cesped-700">Libre{entrada.pasado ? " · ya pasó" : ""}</span>
+        {/* HU-004 R4: solo los turnos libres que no han empezado, de canchas activas. */}
+        {entrada.registrable && (
+          <Link
+            href={registrarEn}
+            aria-label={`Registrar una reserva a las ${entrada.inicio}`}
+            className="ml-auto rounded-lg bg-amarillo-400 px-3 py-1 text-sm font-bold text-cesped-900 hover:bg-amarillo-300"
+          >
+            Registrar
+          </Link>
+        )}
       </li>
     );
   }

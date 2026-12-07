@@ -13,7 +13,7 @@ export function limpiarCelular(valor: string): string {
 
 export type CampoDeReserva = "nombre" | "apellido" | "celular" | "equipo" | "autorizaDatos";
 
-/** Mensajes exactos de specs/HU-002/spec.md §4 y el campo que señalan. */
+/** Mensajes exactos de specs/HU-002/spec.md §4 y specs/HU-004/spec.md §4, y el campo que señalan. */
 const CAMPO_POR_MENSAJE: Record<string, CampoDeReserva> = {
   "Escribe tu nombre": "nombre",
   "Escribe tu apellido": "apellido",
@@ -22,6 +22,10 @@ const CAMPO_POR_MENSAJE: Record<string, CampoDeReserva> = {
   "El equipo puede tener máximo 40 caracteres": "equipo",
   "Escribe un celular de 10 dígitos que empiece por 3": "celular",
   "Debes aceptar la autorización de tratamiento de datos para reservar": "autorizaDatos",
+  // HU-004 R2a: reserva manual del dueño.
+  "Escribe el nombre del cliente": "nombre",
+  "Escribe el apellido del cliente": "apellido",
+  "Confirma que el cliente autorizó el uso de sus datos": "autorizaDatos",
 };
 
 /** Campo al que corresponde un error, o undefined si es del turno (ocupado, pasado…). */
