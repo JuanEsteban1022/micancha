@@ -108,6 +108,7 @@ Escenario: Eliminar una cancha con reservas futuras
 **Complejo y link**
 - **R1.** El link público es fijo, se deriva del nombre del complejo (p. ej., `/canchas-el-potrero`) y no se edita en el MVP. El dueño lo ve en la configuración, listo para copiar.
 - **R2.** Si el complejo no tiene canchas, el link público muestra un mensaje de espera.
+- **R2a.** En el link, los turnos que se solapan con reservas activas **no se ofrecen** (no se pueden reservar), pero se muestran como "Ocupado" (HU-002 R8, decidido con el usuario el 2026-12-07).
 
 **Canchas**
 - **R3.** Un complejo tiene de 1 a 3 canchas, cada una con un nombre obligatorio y distinto.

@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `docs/spec-hu-002`: spec de HU-002 (reservar desde el link) |
 | Última tarea cerrada | `feat/hu-001b-pantallas` (configuración de canchas y link público conectados a la base) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Escribir la spec de HU-002 (reservar desde el link) y construirla con TDD |
@@ -50,7 +50,9 @@ Lo que apareció pero no es de la tarea actual.
 - El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.
 - Ruta inexistente del link público devuelve HTTP 200 con la página de no encontrado (streaming de Next 16).
 - El link se arma desde el nombre del complejo y la ruta busca por `slug`: usar `slug` en HU-001a; reservar `configuracion` como slug; URL pública por variable de entorno al desplegar.
-- Ocultar los turnos ya pasados en el link público (regla de HU-002).
+- Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
+- Configuración de canchas: cambiar los campos de texto de apertura y cierre por un **selector de horas** (00:00 a 23:30, cada 30 min) para evitar errores. Hacerlo con HU-002.
+- Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
 
 ## Bitácora
 

@@ -14,7 +14,11 @@
 - La ventana de 7 días se cuenta por jornadas (HU-001b): los turnos después de medianoche cuentan en la jornada en que abrió la cancha, sin partir la noche. La regla de turno ya pasado usa la fecha y hora reales.
 - Datos obligatorios: nombre y celular colombiano (10 dígitos, empieza por 3). Nombre del equipo: opcional.
 - Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012). El aviso de privacidad está visible en el formulario.
-- En el link, un turno ocupado se muestra como "Ocupado", sin el nombre ni el celular de quien reservó.
+- En el link, un turno ocupado se muestra como "Ocupado", sin el nombre ni el celular de quien reservó, y no se puede tocar. En la jornada de hoy se ocultan los turnos que ya empezaron.
+- El cliente elige el turno tocándolo; nunca escribe la hora.
+- El celular se normaliza (se quitan espacios, guiones y +57) antes de validar.
+- Responsable del tratamiento de datos: el dueño del complejo (MiCancha es encargado). Aviso de privacidad pendiente de revisión legal.
+- Tras confirmar: mensaje, resumen, sugerencia de captura de pantalla y botón "Ver otros horarios".
 - **Regla crítica:** en una misma cancha no puede haber dos reservas activas que se solapen en el tiempo. Se garantiza en la base de datos, no solo en la pantalla. Se habla de solapamiento y no de "misma hora de inicio" porque, al cambiar la duración del turno (HU-001b), pueden convivir reservas de 60 y de 90 minutos.
 - La autorización de datos queda registrada con su fecha y hora.
 
