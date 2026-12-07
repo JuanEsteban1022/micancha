@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { vistaPublicaDelComplejo } from "@/datos/complejos";
 import { prisma } from "@/datos/prisma";
-import { esJornadaValida, etiquetaCorta, etiquetaLarga, hoyEnColombia, jornadasDesde } from "@/app/lib/fechas";
+import { esJornadaValida, etiquetaLarga, hoyEnColombia, jornadasDesde, partesDeJornada } from "@/app/lib/fechas";
 import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 
 // Link público del complejo (HU-001b R1, R2). Sin datos personales.
@@ -50,20 +50,25 @@ async function Horarios({ params, searchParams }: Props) {
   return (
     <>
       <Encabezado antetitulo="Reserva tu cancha" titulo={nombre} volverA="/">
+        {/* Celular: se desplaza de lado. Pantallas anchas: los 7 días ocupan toda la fila. */}
         {"canchas" in vista && (
-          <nav aria-label="Días" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1">
+          <nav aria-label="Días" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0">
             {jornadas.map((jornada) => {
               const activa = jornada === elegida;
+              const { diaSemana, dia, mes } = partesDeJornada(jornada);
               return (
                 <Link
                   key={jornada}
                   href={`/${slug}?dia=${jornada}`}
                   aria-current={activa ? "date" : undefined}
-                  className={`shrink-0 rounded-full px-4 py-2 font-display text-base font-bold uppercase tracking-wide transition-colors ${
+                  aria-label={etiquetaLarga(jornada)}
+                  className={`flex w-16 shrink-0 flex-col items-center rounded-2xl px-2 py-2 font-display uppercase transition-colors sm:w-auto ${
                     activa ? "bg-amarillo-400 text-cesped-900" : "bg-white/10 text-white hover:bg-white/20"
                   }`}
                 >
-                  {jornada === hoy ? "Hoy" : etiquetaCorta(jornada)}
+                  <span className="text-xs font-bold tracking-widest">{jornada === hoy ? "Hoy" : diaSemana}</span>
+                  <span className="text-3xl font-extrabold leading-none">{dia}</span>
+                  <span className="text-xs font-semibold opacity-80">{mes}</span>
                 </Link>
               );
             })}
@@ -79,7 +84,8 @@ async function Horarios({ params, searchParams }: Props) {
             <p className="mb-4 font-display text-lg font-semibold uppercase tracking-wide text-cesped-700">
               {etiquetaLarga(elegida)}
             </p>
-            <div className="space-y-4">
+            {/* Una columna en el celular; canchas lado a lado cuando hay espacio. */}
+            <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
               {vista.canchas.map((cancha) => (
                 <Tarjeta key={cancha.nombre}>
                   <div className="mb-3 flex items-baseline justify-between gap-2">
@@ -91,7 +97,7 @@ async function Horarios({ params, searchParams }: Props) {
                   {cancha.turnos.length === 0 ? (
                     <p className="text-sm text-cesped-800/70">No quedan horarios libres este día.</p>
                   ) : (
-                    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-2">
                       {cancha.turnos.map((turno) => (
                         <li
                           key={turno.inicio}

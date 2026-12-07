@@ -52,7 +52,9 @@ async function ContenidoDeConfiguracion() {
     <>
       <Encabezado antetitulo="Configuración" titulo={cargado.complejo.nombre} volverA="/" />
       <Contenido>
-        <div className="space-y-6">
+        {/* Pantallas anchas: a la izquierda el link y las canchas; a la derecha el formulario, siempre visible. */}
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+          <div className="space-y-6">
           <Tarjeta className="space-y-3">
             <TituloSeccion>Tu link de reservas</TituloSeccion>
             <p className="text-sm text-cesped-800">Compártelo por WhatsApp: tus clientes ven los horarios libres y reservan solos.</p>
@@ -74,8 +76,13 @@ async function ContenidoDeConfiguracion() {
               <TarjetaDeCancha key={cancha.id} cancha={cancha} />
             ))}
           </section>
+          </div>
 
-          {cargado.canchas.length < 3 && <FormularioNuevaCancha />}
+          {cargado.canchas.length < 3 && (
+            <div className="lg:sticky lg:top-6">
+              <FormularioNuevaCancha />
+            </div>
+          )}
         </div>
       </Contenido>
     </>

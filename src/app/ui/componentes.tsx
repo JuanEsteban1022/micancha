@@ -28,7 +28,7 @@ export function Encabezado({
 }) {
   return (
     <header className="fondo-cancha text-white">
-      <div className="mx-auto w-full max-w-xl px-4 pb-6 pt-4">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-6 pt-4 sm:px-6">
         <div className="mb-3 flex h-10 items-center justify-between">
           {volverA ? <BotonVolver alternativa={volverA} /> : <span />}
           <Link href="/" className="flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white">
@@ -37,7 +37,7 @@ export function Encabezado({
           </Link>
         </div>
         {antetitulo && <p className="font-display text-sm font-semibold uppercase tracking-widest text-amarillo-300">{antetitulo}</p>}
-        <h1 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight">{titulo}</h1>
+        <h1 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight sm:text-5xl">{titulo}</h1>
         {children}
       </div>
     </header>
@@ -45,7 +45,7 @@ export function Encabezado({
 }
 
 export function Contenido({ children }: { children: ReactNode }) {
-  return <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">{children}</main>;
+  return <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>;
 }
 
 export function Tarjeta({ children, className = "" }: { children: ReactNode; className?: string }) {
