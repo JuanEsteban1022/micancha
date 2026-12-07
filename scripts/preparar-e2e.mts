@@ -4,6 +4,7 @@
 import { Pool } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 import { hashearContrasena } from "../src/datos/contrasenas.ts";
+import { esLaMismaBase } from "../src/datos/misma-base.ts";
 
 const datos = JSON.parse(process.argv[2] ?? "{}") as {
   complejo: string;
@@ -14,8 +15,9 @@ const datos = JSON.parse(process.argv[2] ?? "{}") as {
 };
 const url = process.env.DATABASE_URL_PRUEBAS;
 if (!url) throw new Error("Falta DATABASE_URL_PRUEBAS en .env: la E2E solo corre contra la base de pruebas.");
-if (url === process.env.DATABASE_URL || url === process.env.DIRECT_URL) {
-  throw new Error("DATABASE_URL_PRUEBAS apunta a la base principal: la E2E la vaciaría. Revisa .env.");
+// Compara servidor (con o sin pooler) y nombre de base, no el texto: la misma base escrita de otra forma también frena.
+if (esLaMismaBase(url, process.env.DATABASE_URL) || esLaMismaBase(url, process.env.DIRECT_URL)) {
+  throw new Error("DATABASE_URL_PRUEBAS apunta a la base principal (o no se puede leer): la E2E la vaciaría. Revisa .env.");
 }
 
 const pool = new Pool({ connectionString: url });

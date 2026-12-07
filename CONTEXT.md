@@ -52,6 +52,7 @@ Lo que apareció pero no es de la tarea actual.
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - Diseño: el contenido de las páginas ocupa todo el ancho (cambio del usuario) y la cabecera mantiene `max-w-5xl`; en pantallas muy anchas no quedan alineados. Decidir si se igualan.
 - Prueba E2E de la agenda con sesión (fase 5: Playwright).
+- HU-002: sin `revalidatePath` en la acción del link, si el cliente usa "atrás" en el navegador tras reservar puede ver el turno como libre; al tocarlo verá "ya no está disponible" (la base impide la doble reserva). Probarlo en un navegador real (revisión de la E2E).
 - HU-001b: una reserva **en curso** (empezó y no ha terminado) impide eliminar su cancha, y HU-005 no deja cancelarla; el mensaje "Cancélalas primero" no sirve en ese caso. Hay que esperar a que termine. Revisar el mensaje (hallado en la revisión de la spec de HU-005).
 - Pruebas de pantalla de HU-005 con Playwright: botón "Cancelar" solo en reservas que no han empezado, sugerencias del motivo, conservar lo escrito tras un error y volver a la agenda con el mensaje (spec §7).
 - Pruebas de pantalla de HU-004 con Playwright: volver a la agenda con el mensaje, conservar lo escrito tras un error y el botón "Registrar" solo en turnos válidos (spec §7).
