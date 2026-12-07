@@ -13,8 +13,8 @@ const SLUG = "canchas-el-potrero";
 const enColombia = (fechaHora: string) => new Date(`${fechaHora}:00-05:00`);
 const SABADO_5_A_LAS_10 = enColombia("2026-12-05T10:00");
 
-function solicitud(nombre: string, celular = "3001234567"): SolicitudDeReserva {
-  return { cancha: "Cancha 1", jornada: "2026-12-10", inicio: "19:00", cliente: { nombre, celular }, autorizaDatos: true };
+function solicitud(nombre: string, celular = "3001234567", apellido = "Rojas"): SolicitudDeReserva {
+  return { cancha: "Cancha 1", jornada: "2026-12-10", inicio: "19:00", cliente: { nombre, apellido, celular }, autorizaDatos: true };
 }
 
 beforeAll(async () => {
@@ -56,13 +56,14 @@ describe("HU-002 · Reservar una hora libre desde el link (integración)", () =>
   });
 
   it("guarda la reserva con origen link, celular normalizado y la autorización con su fecha y hora", async () => {
-    await reservarDesdeLink(db, SLUG, solicitud("  Camilo ", "+57 300 123 4567"), SABADO_5_A_LAS_10);
+    await reservarDesdeLink(db, SLUG, solicitud("  Camilo ", "+57 300 123 4567", " Rojas "), SABADO_5_A_LAS_10);
 
     const guardada = await db.reserva.findFirstOrThrow();
     expect(guardada).toMatchObject({
       origen: "link",
       estado: "activa",
       clienteNombre: "Camilo",
+      clienteApellido: "Rojas",
       clienteCelular: "3001234567",
       clienteEquipo: null,
       inicio: enColombia("2026-12-10T19:00"),

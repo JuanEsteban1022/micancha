@@ -1,11 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { claseDeBoton, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 import { accionReservar, type ResultadoDeReserva } from "./acciones";
 
 const SIN_RESULTADO: ResultadoDeReserva = {};
+
+/**
+ * Deja solo los 10 dígitos del celular mientras se escribe o se pega: quita lo que no sea
+ * número y el indicativo 57 si viene delante ("+57 300 123 4567" → "3001234567").
+ */
+function limpiarCelular(valor: string): string {
+  const digitos = valor.replace(/\D/g, "");
+  const sinIndicativo = digitos.length > 10 && digitos.startsWith("57") ? digitos.slice(2) : digitos;
+  return sinIndicativo.slice(0, 10);
+}
 
 const claseCampo =
   "mt-1 w-full rounded-xl border-2 border-cesped-500 bg-white px-3 py-2.5 text-base text-cesped-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-amarillo-400";
@@ -23,6 +33,7 @@ interface Props {
 
 export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, fin, diaLargo }: Props) {
   const [resultado, accion, enviando] = useActionState(accionReservar, SIN_RESULTADO);
+  const [celular, setCelular] = useState("");
   const volverAHorarios = `/${slug}?dia=${jornada}`;
 
   // R11: confirmación con resumen, sugerencia de captura y botón para volver a los horarios.
@@ -70,13 +81,33 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
 
       <Tarjeta className="space-y-4">
         <TituloSeccion>Tus datos</TituloSeccion>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={claseEtiqueta}>
+            Nombre
+            <input name="nombre" autoComplete="given-name" placeholder="Camilo" className={claseCampo} />
+          </label>
+          <label className={claseEtiqueta}>
+            Apellido
+            <input name="apellido" autoComplete="family-name" placeholder="Rojas" className={claseCampo} />
+          </label>
+        </div>
         <label className={claseEtiqueta}>
-          Nombre
-          <input name="nombre" autoComplete="name" placeholder="Camilo" className={claseCampo} />
-        </label>
-        <label className={claseEtiqueta}>
-          Celular
-          <input name="celular" type="tel" inputMode="tel" autoComplete="tel" placeholder="300 123 4567" className={claseCampo} />
+          Celular <span className="font-normal text-cesped-700">(10 dígitos)</span>
+          <input
+            name="celular"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="3001234567"
+            maxLength={10}
+            value={celular}
+            onChange={(evento) => setCelular(limpiarCelular(evento.target.value))}
+            onPaste={(evento) => {
+              evento.preventDefault();
+              setCelular(limpiarCelular(evento.clipboardData.getData("text")));
+            }}
+            className={claseCampo}
+          />
         </label>
         <label className={claseEtiqueta}>
           Equipo <span className="font-normal text-cesped-700">(opcional)</span>

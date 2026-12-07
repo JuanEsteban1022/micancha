@@ -9,7 +9,7 @@
 
 ## Notas
 - Requiere sesión de dueño iniciada (HU-001a).
-- Mismos datos que en el link: nombre y celular colombiano (10 dígitos, empieza por 3) obligatorios, y equipo opcional.
+- Mismos datos que en el link: nombre, apellido y celular colombiano (10 dígitos, empieza por 3) obligatorios, y equipo opcional. **Pendiente:** al escribir la spec de HU-004, actualizar los datos de sus escenarios (hoy usan solo "Andrés") con apellido (decidido con el usuario el 2026-12-07).
 - Casilla obligatoria: "El cliente autorizó el uso de sus datos por WhatsApp/teléfono" (Ley 1581 de 2012). Para la trazabilidad se registran la fecha, la hora y el usuario que crea la reserva.
 - La reserva queda marcada con origen "manual".
 - El límite de 7 días hacia adelante **no** aplica al dueño: puede registrar reservas más lejanas, por ejemplo las acordadas directamente con el cliente. Las ve en la agenda avanzando de semana (HU-003).

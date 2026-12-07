@@ -31,7 +31,7 @@ function solicitud(cambios: Partial<SolicitudDeReserva> = {}): SolicitudDeReserv
     cancha: "Cancha 1",
     jornada: "2026-12-10",
     inicio: "19:00",
-    cliente: { nombre: "Camilo", celular: "3001234567" },
+    cliente: { nombre: "Camilo", apellido: "Rojas", celular: "3001234567" },
     autorizaDatos: true,
     ...cambios,
   };
@@ -54,7 +54,7 @@ describe("HU-002 · Reservar una hora libre desde el link", () => {
 
     const reserva = solicitarReserva(
       complejo,
-      solicitud({ cliente: { nombre: "Camilo", celular: "3001234567", equipo: "Los Pibes" } }),
+      solicitud({ cliente: { nombre: "Camilo", apellido: "Rojas", celular: "3001234567", equipo: "Los Pibes" } }),
       sinReservas,
     );
 
@@ -115,7 +115,8 @@ describe("HU-002 · Reservar una hora libre desde el link", () => {
 
   it("Celular inválido", () => {
     esperarRechazo(
-      () => solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "Camilo", celular: "12345" } }), sinReservas),
+      () =>
+        solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "Camilo", apellido: "Rojas", celular: "12345" } }), sinReservas),
       "Escribe un celular de 10 dígitos que empiece por 3",
     );
   });
@@ -126,13 +127,30 @@ describe("HU-002 · Reservar una hora libre desde el link", () => {
       "Debes aceptar la autorización de tratamiento de datos para reservar",
     );
   });
+
+  it("Sin apellido", () => {
+    esperarRechazo(
+      () =>
+        solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "Camilo", apellido: "", celular: "3001234567" } }), sinReservas),
+      "Escribe tu apellido",
+    );
+  });
 });
 
 // Reglas de la spec que no son escenarios Gherkin (decididas con el usuario el 2026-12-07).
 describe("HU-002 · reglas adicionales", () => {
+  it("R2: un apellido solo con espacios se rechaza", () => {
+    esperarRechazo(
+      () =>
+        solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "Camilo", apellido: "   ", celular: "3001234567" } }), sinReservas),
+      "Escribe tu apellido",
+    );
+  });
+
   it("R2: un nombre vacío o solo con espacios se rechaza", () => {
     esperarRechazo(
-      () => solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "   ", celular: "3001234567" } }), sinReservas),
+      () =>
+        solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "   ", apellido: "Rojas", celular: "3001234567" } }), sinReservas),
       "Escribe tu nombre",
     );
   });
@@ -140,7 +158,7 @@ describe("HU-002 · reglas adicionales", () => {
   it.each(["300 123 4567", "300-123-4567", "+57 3001234567", "+573001234567"])(
     "R2a: el celular %s se normaliza a 3001234567",
     (celular) => {
-      const reserva = solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "Camilo", celular } }), sinReservas);
+      const reserva = solicitarReserva(complejoPiloto(), solicitud({ cliente: { nombre: "Camilo", apellido: "Rojas", celular } }), sinReservas);
 
       expect(reserva.cliente.celular).toBe("3001234567");
     },
@@ -156,14 +174,14 @@ describe("HU-002 · reglas adicionales", () => {
   it("R3 y R9: la reserva queda con origen link, autorización con fecha y hora, y datos limpios", () => {
     const reserva = solicitarReserva(
       complejoPiloto(),
-      solicitud({ cliente: { nombre: "  Camilo  ", celular: "3001234567", equipo: "   " } }),
+      solicitud({ cliente: { nombre: "  Camilo  ", apellido: " Rojas ", celular: "3001234567", equipo: "   " } }),
       sinReservas,
     );
 
     expect(reserva).toMatchObject({
       origen: "link",
       autorizacionEn: SABADO_5_A_LAS_10,
-      cliente: { nombre: "Camilo", celular: "3001234567", equipo: null },
+      cliente: { nombre: "Camilo", apellido: "Rojas", celular: "3001234567", equipo: null },
       inicio: "19:00",
       fin: "20:00",
     });

@@ -15,7 +15,7 @@ Copiados de la historia sin cambios.
 Escenario: Reservar un turno libre
   Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
   Y que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
-  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567", equipo "Los Pibes" y acepta la autorización de datos
+  Cuando Camilo reserva ese turno con nombre "Camilo", apellido "Rojas", celular "3001234567", equipo "Los Pibes" y acepta la autorización de datos
   Entonces ve el mensaje "Reserva confirmada: Cancha 1, jueves 10 de diciembre, 19:00"
   Y el turno aparece como "Ocupado" para los demás clientes
 
@@ -33,13 +33,13 @@ Escenario: Dos clientes reservan el mismo turno al mismo tiempo
 Escenario: Reservar el último día de la ventana
   Dado que hoy es sábado 5 de diciembre de 2026
   Y que "Cancha 1" tiene libre el turno del viernes 11 de diciembre a las 19:00
-  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567" y acepta la autorización de datos
+  Cuando Camilo reserva ese turno con nombre "Camilo", apellido "Rojas", celular "3001234567" y acepta la autorización de datos
   Entonces ve el mensaje "Reserva confirmada: Cancha 1, viernes 11 de diciembre, 19:00"
 
 Escenario: Turno de medianoche del último día de la ventana
   Dado que hoy es sábado 5 de diciembre de 2026
   Y que "Cancha 3" abre de 18:00 a 01:00 y tiene libre el turno de las 00:00 de la jornada del viernes 11 de diciembre
-  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567" y acepta la autorización de datos
+  Cuando Camilo reserva ese turno con nombre "Camilo", apellido "Rojas", celular "3001234567" y acepta la autorización de datos
   Entonces ve el mensaje "Reserva confirmada: Cancha 3, viernes 11 de diciembre, 00:00"
   Y la reserva queda para el sábado 12 de diciembre de 2026 de 00:00 a 01:00, hora de Colombia
 
@@ -62,12 +62,17 @@ Escenario: Sin aceptar la autorización de datos
   Dado que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
   Cuando Camilo completa sus datos pero no acepta la autorización de datos
   Entonces se rechaza con el mensaje "Debes aceptar la autorización de tratamiento de datos para reservar"
+
+Escenario: Sin apellido
+  Dado que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
+  Cuando Camilo intenta reservarlo con nombre "Camilo", sin apellido, y celular "3001234567"
+  Entonces se rechaza con el mensaje "Escribe tu apellido"
 ```
 
 ## 3. Reglas de negocio
 **Acceso y datos del cliente**
 - **R1.** El link es público y no pide crear cuenta. _(Historia, notas; PRD §5)_
-- **R2.** Datos obligatorios: nombre y celular colombiano de 10 dígitos que empieza por 3. El nombre del equipo es opcional. _(Historia, notas)_
+- **R2.** Datos obligatorios: nombre, **apellido** y celular colombiano de 10 dígitos que empieza por 3. El nombre del equipo es opcional. Nombre y apellido van en dos campos separados, para evitar reservas solo con un nombre común como "Juan". _(Historia, notas; apellido decidido con el usuario el 2026-12-07)_
 - **R2a.** El celular se normaliza antes de validar: se quitan espacios, guiones y el prefijo +57. "300 123 4567", "300-123-4567" y "+57 3001234567" se guardan como "3001234567". (decidido con el usuario el 2026-12-07)
 - **R3.** Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012), con el aviso de privacidad visible en el formulario. La autorización queda registrada con su fecha y hora. _(Historia, notas; PRD §7)_
 - **R3a.** El **responsable del tratamiento** es el dueño del complejo; MiCancha actúa como encargado. El texto del aviso es un **borrador pendiente de revisión legal** antes del piloto. (decidido con el usuario el 2026-12-07)
@@ -99,7 +104,8 @@ Escenario: Sin aceptar la autorización de datos
 | jornada | fecha AAAA-MM-DD | Sí | Dentro de la ventana de 7 jornadas (R4) |
 | hora de inicio | hora HH:MM | Sí | Debe ser un turno de esa cancha en esa jornada (R6), que no haya empezado (R5) |
 | nombre | texto | Sí | No vacío, sin espacios al inicio ni al final (R2) |
-| celular | texto | Sí | Tras normalizar (R2a): 10 dígitos, empieza por 3 (R2) |
+| apellido | texto | Sí | No vacío, sin espacios al inicio ni al final (R2) |
+| celular | texto | Sí | Tras normalizar (R2a): 10 dígitos, empieza por 3 (R2). En la pantalla el campo solo admite números, máximo 10; al pegar "+57 300 123 4567" queda "3001234567" |
 | equipo | texto | No | — |
 | autorización de datos | sí/no | Sí | Debe ser "sí" (R3) |
 
@@ -116,6 +122,7 @@ Escenario: Sin aceptar la autorización de datos
 | Celular inválido | No tiene 10 dígitos o no empieza por 3 (R2) | "Escribe un celular de 10 dígitos que empiece por 3" |
 | Sin autorización | No acepta la autorización de datos (R3) | "Debes aceptar la autorización de tratamiento de datos para reservar" |
 | Nombre vacío | El nombre está vacío o solo tiene espacios (R2) (decidido con el usuario el 2026-12-07) | "Escribe tu nombre" |
+| Apellido vacío | El apellido está vacío o solo tiene espacios (R2) | "Escribe tu apellido" |
 | Hora que no es un turno | La hora enviada no corresponde a un turno de esa cancha en esa jornada (R6a). Desde la pantalla no ocurre (decidido con el usuario el 2026-12-07) | "Ese horario no está disponible" |
 
 ## 5. Fuera de alcance

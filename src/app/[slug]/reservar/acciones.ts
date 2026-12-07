@@ -28,7 +28,12 @@ export async function accionReservar(_previo: ResultadoDeReserva, formData: Form
         cancha: texto(formData, "cancha"),
         jornada: texto(formData, "jornada"),
         inicio: texto(formData, "inicio"),
-        cliente: { nombre: texto(formData, "nombre"), celular: texto(formData, "celular"), equipo: texto(formData, "equipo") },
+        cliente: {
+          nombre: texto(formData, "nombre"),
+          apellido: texto(formData, "apellido"),
+          celular: texto(formData, "celular"),
+          equipo: texto(formData, "equipo"),
+        },
         autorizaDatos: formData.get("autorizaDatos") === "si",
       },
       new Date(),
@@ -41,7 +46,7 @@ export async function accionReservar(_previo: ResultadoDeReserva, formData: Form
         jornada: reserva.jornada,
         inicio: reserva.inicio,
         fin: reserva.fin,
-        nombre: reserva.cliente.nombre,
+        nombre: `${reserva.cliente.nombre} ${reserva.cliente.apellido}`,
       },
     };
   } catch (error) {

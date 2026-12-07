@@ -12,7 +12,7 @@
 - El cliente ve y reserva turnos en una ventana de 7 días: hoy y los 6 días siguientes (si hoy es sábado 5, del sábado 5 al viernes 11). No puede reservar turnos que ya empezaron ni fuera de esa ventana.
 - Todas las horas son de Colombia (America/Bogota). Para la spec: los tests usan un reloj fijo.
 - La ventana de 7 días se cuenta por jornadas (HU-001b): los turnos después de medianoche cuentan en la jornada en que abrió la cancha, sin partir la noche. La regla de turno ya pasado usa la fecha y hora reales.
-- Datos obligatorios: nombre y celular colombiano (10 dígitos, empieza por 3). Nombre del equipo: opcional.
+- Datos obligatorios: nombre, apellido (en dos campos) y celular colombiano (10 dígitos, empieza por 3). Nombre del equipo: opcional. El apellido evita reservas solo con un nombre común como "Juan" (decidido con el usuario el 2026-12-07).
 - Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012). El aviso de privacidad está visible en el formulario.
 - En el link, un turno ocupado se muestra como "Ocupado", sin el nombre ni el celular de quien reservó, y no se puede tocar. En la jornada de hoy se ocultan los turnos que ya empezaron.
 - El cliente elige el turno tocándolo; nunca escribe la hora.
@@ -28,7 +28,7 @@
 Escenario: Reservar un turno libre
   Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
   Y que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
-  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567", equipo "Los Pibes" y acepta la autorización de datos
+  Cuando Camilo reserva ese turno con nombre "Camilo", apellido "Rojas", celular "3001234567", equipo "Los Pibes" y acepta la autorización de datos
   Entonces ve el mensaje "Reserva confirmada: Cancha 1, jueves 10 de diciembre, 19:00"
   Y el turno aparece como "Ocupado" para los demás clientes
 
@@ -46,13 +46,13 @@ Escenario: Dos clientes reservan el mismo turno al mismo tiempo
 Escenario: Reservar el último día de la ventana
   Dado que hoy es sábado 5 de diciembre de 2026
   Y que "Cancha 1" tiene libre el turno del viernes 11 de diciembre a las 19:00
-  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567" y acepta la autorización de datos
+  Cuando Camilo reserva ese turno con nombre "Camilo", apellido "Rojas", celular "3001234567" y acepta la autorización de datos
   Entonces ve el mensaje "Reserva confirmada: Cancha 1, viernes 11 de diciembre, 19:00"
 
 Escenario: Turno de medianoche del último día de la ventana
   Dado que hoy es sábado 5 de diciembre de 2026
   Y que "Cancha 3" abre de 18:00 a 01:00 y tiene libre el turno de las 00:00 de la jornada del viernes 11 de diciembre
-  Cuando Camilo reserva ese turno con nombre "Camilo", celular "3001234567" y acepta la autorización de datos
+  Cuando Camilo reserva ese turno con nombre "Camilo", apellido "Rojas", celular "3001234567" y acepta la autorización de datos
   Entonces ve el mensaje "Reserva confirmada: Cancha 3, viernes 11 de diciembre, 00:00"
   Y la reserva queda para el sábado 12 de diciembre de 2026 de 00:00 a 01:00, hora de Colombia
 
@@ -75,6 +75,11 @@ Escenario: Sin aceptar la autorización de datos
   Dado que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
   Cuando Camilo completa sus datos pero no acepta la autorización de datos
   Entonces se rechaza con el mensaje "Debes aceptar la autorización de tratamiento de datos para reservar"
+
+Escenario: Sin apellido
+  Dado que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
+  Cuando Camilo intenta reservarlo con nombre "Camilo", sin apellido, y celular "3001234567"
+  Entonces se rechaza con el mensaje "Escribe tu apellido"
 ```
 
 ## Revisión INVEST

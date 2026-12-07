@@ -8,7 +8,7 @@ export interface SolicitudDeReserva {
   cancha: string;
   jornada: Jornada;
   inicio: Hora;
-  cliente: { nombre: string; celular: string; equipo?: string };
+  cliente: { nombre: string; apellido: string; celular: string; equipo?: string };
   autorizaDatos: boolean;
 }
 
@@ -21,7 +21,7 @@ export interface ReservaNueva {
   fin: Hora;
   inicioReal: Date;
   finReal: Date;
-  cliente: { nombre: string; celular: string; equipo: string | null };
+  cliente: { nombre: string; apellido: string; celular: string; equipo: string | null };
   origen: "link";
   autorizacionEn: Date;
 }
@@ -64,6 +64,11 @@ export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReser
   if (nombre === "") {
     throw new ErrorDeDominio("Escribe tu nombre");
   }
+  // R2: el apellido evita reservas solo con un nombre común como "Juan".
+  const apellido = solicitud.cliente.apellido.trim();
+  if (apellido === "") {
+    throw new ErrorDeDominio("Escribe tu apellido");
+  }
   const celular = normalizarCelular(solicitud.cliente.celular);
   if (!CELULAR_COLOMBIANO.test(celular)) {
     throw new ErrorDeDominio("Escribe un celular de 10 dígitos que empiece por 3");
@@ -99,7 +104,7 @@ export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReser
     fin: turno.fin,
     inicioReal: turno.inicioReal,
     finReal: turno.finReal,
-    cliente: { nombre, celular, equipo },
+    cliente: { nombre, apellido, celular, equipo },
     origen: "link",
     autorizacionEn: contexto.ahora,
   };

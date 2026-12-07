@@ -52,6 +52,7 @@ export async function reservarDesdeLink(
         estado: "activa",
         origen: reserva.origen,
         clienteNombre: reserva.cliente.nombre,
+        clienteApellido: reserva.cliente.apellido,
         clienteCelular: reserva.cliente.celular,
         clienteEquipo: reserva.cliente.equipo,
         autorizacionEn: reserva.autorizacionEn,
