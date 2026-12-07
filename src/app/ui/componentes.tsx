@@ -45,7 +45,7 @@ export function Encabezado({
 }
 
 export function Contenido({ children }: { children: ReactNode }) {
-  return <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>;
+  return <main className="mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>;
 }
 
 export function Tarjeta({ children, className = "" }: { children: ReactNode; className?: string }) {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { enlacesDeContacto, type EntradaDeAgenda } from "@/dominio";
 
 // Un turno de la agenda del día: libre, u ocupado con los datos del cliente (HU-003 R3, R3b, R3c).
-export function EntradaDelDia({ entrada, registrarEn }: { entrada: EntradaDeAgenda; registrarEn: string }) {
+export function EntradaDelDia({ entrada, registrarEn, cancelarEn }: { entrada: EntradaDeAgenda; registrarEn: string; cancelarEn: string }) {
   const atenuada = entrada.pasado ? "opacity-60" : "";
 
   if (entrada.estado === "libre" || !entrada.reserva) {
@@ -58,6 +58,16 @@ export function EntradaDelDia({ entrada, registrarEn }: { entrada: EntradaDeAgen
           WhatsApp
         </a>
         {entrada.pasado && <span className="text-xs text-cesped-700">ya pasó</span>}
+        {/* HU-005 R9: solo las reservas que no han empezado. */}
+        {entrada.cancelable && (
+          <Link
+            href={cancelarEn}
+            aria-label={`Cancelar la reserva de ${r.nombre} a las ${entrada.inicio}`}
+            className="ml-auto rounded-lg border border-red-600 px-2.5 py-1 font-semibold text-red-700 hover:bg-red-50"
+          >
+            Cancelar
+          </Link>
+        )}
       </div>
     </li>
   );
