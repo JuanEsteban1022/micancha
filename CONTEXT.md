@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `test/e2e-playwright`: prueba E2E del flujo principal y de la doble reserva |
 | Última tarea cerrada | `feat/hu-005-cancelar-reserva` (cancelar una reserva; las 5 historias del MVP construidas) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Prueba E2E con Playwright (cierre de la fase 5, ver `docs/guias/05-construccion-calidad.md`); después la fase 6 (despliegue) |

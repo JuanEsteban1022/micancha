@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integracion": "prisma migrate deploy --config prisma.pruebas.config.ts && vitest run --config vitest.integracion.config.mts",
+    "test:e2e": "prisma migrate deploy --config prisma.pruebas.config.ts && playwright test",
     "db:generar": "prisma generate",
     "db:migrar": "prisma migrate dev",
     "db:estado": "prisma migrate status",
@@ -26,6 +27,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
     "@types/react": "^19",

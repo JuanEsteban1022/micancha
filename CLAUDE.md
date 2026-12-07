@@ -13,7 +13,7 @@
 - Instalar: `npm install`
 - Pruebas: `npm test` (Vitest, una vez) · `npm run test:watch` (modo observación). Tests en `src/**/*.test.ts` y `tests/**/*.test.ts`; zona horaria fija America/Bogota (`vitest.config.mts`).
 - Guardarraíl de arquitectura: `tests/arquitectura/limites-del-dominio.test.ts` falla si `src/dominio` puede importar Next, React, Prisma o `app`. No lo cambies para que pase.
-- E2E: `npm run test:e2e` (Playwright) **(pendiente: fase 4 o 5)**
+- E2E: `npm run test:e2e` (Playwright, en `e2e/`). Compila la app y la levanta en el puerto 3100 contra `DATABASE_URL_PRUEBAS`, que **vacía** antes de empezar (`scripts/preparar-e2e.mts`). Usa el Edge instalado (`channel: "msedge"`). No la corras a la vez que `npm run test:integracion`: comparten la base de pruebas.
 - Lint: `npm run lint`
 - Compilar: `npm run build`
 - Levantar en local: `npm run dev`
