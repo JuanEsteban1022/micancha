@@ -18,8 +18,8 @@ export default function Inicio() {
           <Link href={`/${SLUG_COMPLEJO_PILOTO}`} className={`${claseDeBoton("principal")} py-3.5 text-base`}>
             Ver horarios
           </Link>
-          <Link href="/configuracion" className={`${claseDeBoton("secundario")} py-3.5 text-base`}>
-            Soy el dueño: configurar canchas
+          <Link href="/agenda" className={`${claseDeBoton("secundario")} py-3.5 text-base`}>
+            Soy el dueño: ver mi agenda
           </Link>
         </nav>
       </div>
