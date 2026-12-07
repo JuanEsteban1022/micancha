@@ -35,6 +35,8 @@ export interface EntradaDeAgenda {
   estado: "libre" | "ocupado";
   /** Ya empezó (R3c): se muestra en gris. */
   pasado: boolean;
+  /** HU-004 R4: libre, sin empezar y de una cancha activa: tiene botón "Registrar". */
+  registrable: boolean;
   reserva?: { id: string; nombre: string; celular: string; equipo: string | null; origen: "link" | "manual" };
 }
 
@@ -105,6 +107,7 @@ function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgend
     finReal: reserva.finReal,
     estado: "ocupado",
     pasado: reserva.inicioReal <= ahora,
+    registrable: false,
     reserva: {
       id: reserva.id,
       nombre: nombreCompleto(reserva.cliente.nombre, reserva.cliente.apellido),
@@ -116,7 +119,9 @@ function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgend
 }
 
 function entradaLibre(turno: Turno, ahora: Date): EntradaDeAgenda {
-  return { ...turno, estado: "libre", pasado: turno.inicioReal <= ahora };
+  const pasado = turno.inicioReal <= ahora;
+  // Solo llegan aquí turnos de canchas activas en hoy o en el futuro (R7b); HU-004 R4.
+  return { ...turno, estado: "libre", pasado, registrable: !pasado };
 }
 
 const seSolapan = (turno: Turno, reserva: ReservaDeAgenda) =>

@@ -5,6 +5,7 @@ export * from "./agenda";
 export * from "./cancha";
 export * from "./complejo";
 export * from "./errores";
+export * from "./reserva-manual";
 export * from "./reservas";
 export * from "./turnos";
 export * from "./vista-publica";

@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `feat/hu-004-reserva-manual`: construir HU-004 con TDD |
 | Última tarea cerrada | `docs/spec-hu-004` (spec de HU-004, sin preguntas abiertas) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Crear `feat/hu-004-reserva-manual` y construir HU-004 con TDD desde `specs/HU-004/spec.md`; después HU-005 |
