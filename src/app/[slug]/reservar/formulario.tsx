@@ -1,25 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { campoDelError, limpiarCelular, type CampoDeReserva } from "@/app/lib/formulario-reserva";
 import { claseDeBoton, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 import { accionReservar, type ResultadoDeReserva } from "./acciones";
 
 const SIN_RESULTADO: ResultadoDeReserva = {};
 
-/**
- * Deja solo los 10 dígitos del celular mientras se escribe o se pega: quita lo que no sea
- * número y el indicativo 57 si viene delante ("+57 300 123 4567" → "3001234567").
- */
-function limpiarCelular(valor: string): string {
-  const digitos = valor.replace(/\D/g, "");
-  const sinIndicativo = digitos.length > 10 && digitos.startsWith("57") ? digitos.slice(2) : digitos;
-  return sinIndicativo.slice(0, 10);
+const claseCampoBase =
+  "mt-1 w-full rounded-xl border-2 bg-white px-3 py-2.5 text-base text-cesped-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-amarillo-400";
+const claseEtiqueta = "block text-sm font-semibold text-cesped-800";
+
+function claseCampo(conError: boolean) {
+  return `${claseCampoBase} ${conError ? "border-red-600 bg-red-50" : "border-cesped-500"}`;
 }
 
-const claseCampo =
-  "mt-1 w-full rounded-xl border-2 border-cesped-500 bg-white px-3 py-2.5 text-base text-cesped-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-amarillo-400";
-const claseEtiqueta = "block text-sm font-semibold text-cesped-800";
+function ErrorDeCampo({ id, mensaje }: { id: string; mensaje?: string }) {
+  if (!mensaje) return null;
+  return (
+    <span id={id} className="mt-1 block text-sm font-semibold text-red-700">
+      {mensaje}
+    </span>
+  );
+}
 
 interface Props {
   slug: string;
@@ -33,8 +37,41 @@ interface Props {
 
 export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, fin, diaLargo }: Props) {
   const [resultado, accion, enviando] = useActionState(accionReservar, SIN_RESULTADO);
-  const [celular, setCelular] = useState("");
   const volverAHorarios = `/${slug}?dia=${jornada}`;
+
+  // Campos controlados: React 19 vacía los campos no controlados al terminar el envío, y tras un
+  // error el cliente debe conservar lo que escribió.
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [celular, setCelular] = useState("");
+  const [equipo, setEquipo] = useState("");
+  const [autoriza, setAutoriza] = useState(false);
+
+  const campoConError = resultado.error ? campoDelError(resultado.error) : undefined;
+  const errorDe = (campo: CampoDeReserva) => (campoConError === campo ? resultado.error : undefined);
+
+  // Tras un error, el cursor salta al campo con problema (o a la alerta si es del turno).
+  const refNombre = useRef<HTMLInputElement>(null);
+  const refApellido = useRef<HTMLInputElement>(null);
+  const refCelular = useRef<HTMLInputElement>(null);
+  const refAutoriza = useRef<HTMLInputElement>(null);
+  const refAlerta = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!resultado.error) return;
+    const campo = campoDelError(resultado.error);
+    const destino =
+      campo === "nombre"
+        ? refNombre.current
+        : campo === "apellido"
+          ? refApellido.current
+          : campo === "celular"
+            ? refCelular.current
+            : campo === "autorizaDatos"
+              ? refAutoriza.current
+              : refAlerta.current;
+    destino?.focus();
+    destino?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [resultado]);
 
   // R11: confirmación con resumen, sugerencia de captura y botón para volver a los horarios.
   if (resultado.confirmacion) {
@@ -73,7 +110,7 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
   }
 
   return (
-    <form action={accion} className="space-y-5">
+    <form action={accion} className="space-y-5" noValidate>
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="cancha" value={cancha} />
       <input type="hidden" name="jornada" value={jornada} />
@@ -84,16 +121,39 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={claseEtiqueta}>
             Nombre
-            <input name="nombre" autoComplete="given-name" placeholder="Camilo" className={claseCampo} />
+            <input
+              ref={refNombre}
+              name="nombre"
+              autoComplete="given-name"
+              placeholder="Camilo"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              aria-invalid={campoConError === "nombre"}
+              aria-describedby={campoConError === "nombre" ? "error-nombre" : undefined}
+              className={claseCampo(campoConError === "nombre")}
+            />
+            <ErrorDeCampo id="error-nombre" mensaje={errorDe("nombre")} />
           </label>
           <label className={claseEtiqueta}>
             Apellido
-            <input name="apellido" autoComplete="family-name" placeholder="Rojas" className={claseCampo} />
+            <input
+              ref={refApellido}
+              name="apellido"
+              autoComplete="family-name"
+              placeholder="Rojas"
+              value={apellido}
+              onChange={(e) => setApellido(e.target.value)}
+              aria-invalid={campoConError === "apellido"}
+              aria-describedby={campoConError === "apellido" ? "error-apellido" : undefined}
+              className={claseCampo(campoConError === "apellido")}
+            />
+            <ErrorDeCampo id="error-apellido" mensaje={errorDe("apellido")} />
           </label>
         </div>
         <label className={claseEtiqueta}>
           Celular <span className="font-normal text-cesped-700">(10 dígitos)</span>
           <input
+            ref={refCelular}
             name="celular"
             type="tel"
             inputMode="numeric"
@@ -101,17 +161,26 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
             placeholder="3001234567"
             maxLength={10}
             value={celular}
-            onChange={(evento) => setCelular(limpiarCelular(evento.target.value))}
-            onPaste={(evento) => {
-              evento.preventDefault();
-              setCelular(limpiarCelular(evento.clipboardData.getData("text")));
+            onChange={(e) => setCelular(limpiarCelular(e.target.value))}
+            onPaste={(e) => {
+              e.preventDefault();
+              setCelular(limpiarCelular(e.clipboardData.getData("text")));
             }}
-            className={claseCampo}
+            aria-invalid={campoConError === "celular"}
+            aria-describedby={campoConError === "celular" ? "error-celular" : undefined}
+            className={claseCampo(campoConError === "celular")}
           />
+          <ErrorDeCampo id="error-celular" mensaje={errorDe("celular")} />
         </label>
         <label className={claseEtiqueta}>
           Equipo <span className="font-normal text-cesped-700">(opcional)</span>
-          <input name="equipo" placeholder="Los Pibes" className={claseCampo} />
+          <input
+            name="equipo"
+            placeholder="Los Pibes"
+            value={equipo}
+            onChange={(e) => setEquipo(e.target.value)}
+            className={claseCampo(false)}
+          />
         </label>
       </Tarjeta>
 
@@ -125,19 +194,28 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
             celular solo para gestionar esta reserva y contactarte sobre ella. MiCancha los guarda en su nombre.
           </p>
         </div>
-        <label className="flex items-start gap-3 text-sm text-cesped-900">
+        <label
+          className={`flex items-start gap-3 rounded-xl p-2 text-sm text-cesped-900 ${
+            campoConError === "autorizaDatos" ? "bg-red-50 ring-2 ring-red-600" : ""
+          }`}
+        >
           <input
+            ref={refAutoriza}
             type="checkbox"
             name="autorizaDatos"
             value="si"
+            checked={autoriza}
+            onChange={(e) => setAutoriza(e.target.checked)}
+            aria-invalid={campoConError === "autorizaDatos"}
             className="mt-0.5 h-5 w-5 shrink-0 accent-cesped-700 focus-visible:ring-4 focus-visible:ring-amarillo-400"
           />
           <span>Autorizo el tratamiento de mis datos personales según el aviso de privacidad.</span>
         </label>
+        <ErrorDeCampo id="error-autoriza" mensaje={errorDe("autorizaDatos")} />
       </Tarjeta>
 
       {resultado.error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        <p ref={refAlerta} tabIndex={-1} role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
           {resultado.error}
         </p>
       )}
