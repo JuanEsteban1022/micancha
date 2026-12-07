@@ -112,4 +112,29 @@ describe("HU-001a · seguridad del acceso (integración)", () => {
 
     expect(await obtenerSesion(db, token, enColombia("2026-12-19T10:01"))).toMatchObject({ estado: "vencida" });
   });
+
+  // Revisión de seguridad del 2026-12-07.
+  it("R5: intentos fallidos simultáneos no se saltan el bloqueo", async () => {
+    const intentos = Array.from({ length: 8 }, () => iniciarSesion(db, "hernan@ejemplo.com", "mala", SABADO_5_A_LAS_10));
+    await Promise.allSettled(intentos);
+
+    // Tras 8 fallos a la vez la cuenta debe estar bloqueada: ni la contraseña correcta entra.
+    await expect(iniciarSesion(db, "hernan@ejemplo.com", CLAVE, enColombia("2026-12-05T10:01"))).rejects.toThrow(
+      "Demasiados intentos. Intenta de nuevo en 15 minutos",
+    );
+  });
+
+  it("cambiar la contraseña cierra las sesiones abiertas", async () => {
+    const { token } = await iniciarSesion(db, "hernan@ejemplo.com", CLAVE, SABADO_5_A_LAS_10);
+
+    await crearCuentaDeDueno(db, { slug: SLUG, correo: "hernan@ejemplo.com", contrasena: "clave-nueva-456" });
+
+    expect(await obtenerSesion(db, token, enColombia("2026-12-05T10:30"))).toBeNull();
+  });
+
+  it("una contraseña enorme se rechaza con el mensaje de siempre, sin calcular su hash", async () => {
+    await expect(iniciarSesion(db, "hernan@ejemplo.com", "x".repeat(5000), SABADO_5_A_LAS_10)).rejects.toThrow(
+      "Correo, celular o contraseña incorrectos",
+    );
+  });
 });

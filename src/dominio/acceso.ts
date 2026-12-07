@@ -65,9 +65,9 @@ export function evaluarIntento(
 
 export type EstadoDeSesion = "vigente" | "vencida" | "cerrada";
 
-/** Estado de una sesión guardada (R3, R4). */
+/** Estado de una sesión guardada (R3, R4). Una sesión con fecha de cierre ya no vale, sin excepción. */
 export function estadoDeSesion(sesion: { venceEn: Date; cerradaEn: Date | null }, ahora: Date): EstadoDeSesion {
-  if (sesion.cerradaEn && sesion.cerradaEn <= ahora) return "cerrada";
+  if (sesion.cerradaEn) return "cerrada";
   return ahora < sesion.venceEn ? "vigente" : "vencida";
 }
 

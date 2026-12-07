@@ -30,7 +30,8 @@ function preguntar(texto: string, { oculto = false } = {}): Promise<string> {
     rl.question(texto, (respuesta) => {
       rl.close();
       if (oculto) process.stdout.write("\n");
-      resolver(respuesta.trim());
+      // La contraseña se guarda tal cual (el login no recorta espacios); el resto se limpia.
+      resolver(oculto ? respuesta : respuesta.trim());
     }),
   );
 }
@@ -71,6 +72,12 @@ try {
     [correo, celular, hash, slug],
   );
   if (resultado.rowCount === 0) salirConError(`No existe el complejo "${slug}". ¿Ejecutaste npm run db:sembrar?`);
+  // Si se cambió la contraseña (p. ej., porque se filtró), las sesiones abiertas dejan de valer.
+  const cerradas = await pool.query(
+    `UPDATE "Sesion" SET "cerradaEn" = now() WHERE "cuentaId" = $1 AND "cerradaEn" IS NULL`,
+    [resultado.rows[0].id],
+  );
+  if (cerradas.rowCount) console.log(`✓ Se cerraron ${cerradas.rowCount} sesiones abiertas.`);
   console.log(`✓ Cuenta del dueño lista para "${slug}". Entra en /ingresar con tu ${correo ? "correo" : "celular"}.`);
 } catch (error) {
   const codigo = (error as { code?: string }).code;
