@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `feat/hu-001a-iniciar-sesion`: construir HU-001a con TDD |
-| Última tarea cerrada | `feat/hu-002-reservar` (HU-002: reservar desde el link, de punta a punta) |
+| Tarea en curso | — |
+| Última tarea cerrada | `feat/hu-001a-iniciar-sesion` (login del dueño; configuración protegida) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Spec y construcción de HU-001a (iniciar sesión del dueño), para proteger `/configuracion`; luego HU-003, HU-004 y HU-005 |
+| Siguiente paso | Spec y construcción de HU-003 (agenda del dueño); luego HU-004 y HU-005 |
 
 ---
 
@@ -37,7 +37,6 @@ Lo que apareció pero no es de la tarea actual.
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
 - HU-001 se dividió en HU-001a (iniciar sesión) y HU-001b (configurar canchas). Al estimar, decidir si HU-002 se parte.
-- HU-001a (iniciar sesión) sin construir: el esquema ya tiene `CuentaDueno` y `Sesion`.
 - **Cambiar la contraseña del rol `neondb_owner` en Neon (ramas `main` y `pruebas`)**: una cadena de conexión real se pegó en el chat el 2026-12-07. Actualizar el `.env` después.
 - Un test de integración falló una vez de 9 corridas (20 s, sin mensaje capturado; probable fallo puntual de conexión con Neon). Si se repite, capturar el error antes de tocar tiempos de espera.
 - No se pudo crear `.env.example`: la regla `Read(./.env.*)` de `.claude/settings.json` también lo bloquea. Las variables están documentadas en `CLAUDE.md`.
@@ -45,10 +44,10 @@ Lo que apareció pero no es de la tarea actual.
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.
-- `/configuracion` y sus Server Actions sin autenticación hasta HU-001a (R13): no desplegar así.
 - El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.
 - Ruta inexistente del link público devuelve HTTP 200 con la página de no encontrado (streaming de Next 16).
-- El link se arma desde el nombre del complejo y la ruta busca por `slug`: usar `slug` en HU-001a; reservar `configuracion` como slug; URL pública por variable de entorno al desplegar.
+- El link se arma desde el nombre del complejo y la ruta busca por `slug`: reservar `configuracion` e `ingresar` como slugs; URL pública por variable de entorno al desplegar.
+- Sesiones: limpiar de la base las sesiones vencidas o cerradas; riesgo aceptado por la spec (R5): 5 fallos cada 15 min mantienen bloqueado al dueño (el script de cuenta lo desbloquea); limitar intentos por IP al desplegar.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
@@ -57,6 +56,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-001a-iniciar-sesion · Iniciar sesión del dueño (HU-001a) · 2026-12-07
+- Entregable: `/ingresar`, cerrar sesión, `/configuracion` y cada una de sus acciones protegidas (el complejo sale de la sesión), aviso de sesión vencida; dominio de acceso (intentos, bloqueo, sesión de 14 días); contraseñas con scrypt; token en cookie httpOnly y solo su hash en la base; `npm run db:crear-cuenta`. 8 escenarios con su test; 98 tests unitarios y 40 de integración en verde. Probado por el usuario en el navegador.
+- Decisiones: scrypt de Node (sin dependencias nativas); sesión propia; la cuenta se crea con un script que ejecuta el usuario (la contraseña nunca pasa por el chat) y que también la restablece y cierra las sesiones abiertas; cada acción privada exige sesión; bloqueo con reserva atómica del intento (`SELECT … FOR UPDATE`).
+- Aprendí: la revisión de seguridad encontró un bug que ningún escenario cubría (intentos simultáneos saltaban el bloqueo); el código de seguridad propio necesita revisión específica y tests de concurrencia, no solo los escenarios felices.
+- Pendiente: limpiar sesiones viejas; bloqueo sostenido del dueño (aceptado por la spec); límite por IP al desplegar.
 
 ### feat/hu-002-reservar · Reservar desde el link (HU-002) · 2026-12-07
 - Entregable: reserva de punta a punta desde el link público: turnos libres como botones, ocupados tachados, formulario (nombre, apellido, celular, equipo, autorización con aviso de privacidad en borrador) y confirmación con resumen. Dominio (`solicitarReserva`, `vistaPublica` con estado libre/ocupado), repositorio (`reservarDesdeLink`, traduce 23P01), migración `clienteApellido`. 11 escenarios con su test; 83 tests unitarios y 27 de integración en verde. Probado por el usuario en el navegador.
