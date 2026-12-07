@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `chore/persistencia`: Prisma + Neon, esquema base y restricción de no solapamiento |
 | Última tarea cerrada | `feat/hu-001b-configurar-canchas` (HU-001b en verde con TDD) |
 | Fecha | 2026-12-06 |
 | Siguiente paso | Leer `docs/guias/05-construccion-calidad.md` y empezar HU-001a (Prisma + Neon + sesión) |
@@ -37,7 +37,10 @@ Lo que apareció pero no es de la tarea actual.
 - Validar si los clientes aceptan reservar solos por un link (supuesto 1 de la ficha).
 - Reemplazar las cifras modeladas de §2 del PRD por datos reales del complejo piloto.
 - HU-001 se dividió en HU-001a (iniciar sesión) y HU-001b (configurar canchas). Al estimar, decidir si HU-002 se parte.
-- HU-001a (iniciar sesión) sin construir: se hace en la fase 5, con Prisma, Neon y la primera migración.
+- HU-001a (iniciar sesión) sin construir: el esquema ya tiene `CuentaDueno` y `Sesion`.
+- **Cambiar la contraseña del rol `neondb_owner` en Neon (ramas `main` y `pruebas`)**: una cadena de conexión real se pegó en el chat el 2026-12-07. Actualizar el `.env` después.
+- Un test de integración falló una vez de 9 corridas (20 s, sin mensaje capturado; probable fallo puntual de conexión con Neon). Si se repite, capturar el error antes de tocar tiempos de espera.
+- No se pudo crear `.env.example`: la regla `Read(./.env.*)` de `.claude/settings.json` también lo bloquea. Las variables están documentadas en `CLAUDE.md`.
 - Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.

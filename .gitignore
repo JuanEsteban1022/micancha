@@ -39,6 +39,9 @@ next-env.d.ts
 # Pruebas
 /coverage
 
+# Prisma (cliente generado con `npx prisma generate`)
+/src/generated/prisma
+
 # Vercel
 .vercel
 
