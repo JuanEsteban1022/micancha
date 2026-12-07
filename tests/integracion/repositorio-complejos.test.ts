@@ -109,7 +109,9 @@ describe("repositorio de complejos (HU-001b)", () => {
     expect((await cargarComplejo(db, SLUG))?.canchas).toHaveLength(1);
   });
 
-  it("la vista pública excluye los turnos reservados", async () => {
+  // Cambió con HU-002 R8 / HU-001b R2a (decisión del usuario, 2026-12-07): los turnos reservados
+  // ya no se ocultan; se muestran como "ocupado" y no se ofrecen.
+  it("la vista pública muestra los turnos reservados como ocupados", async () => {
     const cancha = await registrarCancha(db, SLUG, { nombre: "Cancha 1", apertura: "16:00", cierre: "20:00", duracionMinutos: 60 });
     await reservaActiva(cancha.id, "2026-12-10T18:00", "2026-12-10T19:00");
 
@@ -117,10 +119,11 @@ describe("repositorio de complejos (HU-001b)", () => {
 
     expect(publica?.nombre).toBe("Canchas El Potrero");
     const vista = publica?.vista;
-    expect(vista && "canchas" in vista ? vista.canchas[0].turnos.map((t) => t.inicio) : []).toEqual([
-      "16:00",
-      "17:00",
-      "19:00",
+    expect(vista && "canchas" in vista ? vista.canchas[0].turnos.map((t) => [t.inicio, t.estado]) : []).toEqual([
+      ["16:00", "libre"],
+      ["17:00", "libre"],
+      ["18:00", "ocupado"],
+      ["19:00", "libre"],
     ]);
   });
 
@@ -130,7 +133,11 @@ describe("repositorio de complejos (HU-001b)", () => {
 
     const vista = (await vistaPublicaDelComplejo(db, SLUG, "2026-12-10"))?.vista;
 
-    expect(vista && "canchas" in vista ? vista.canchas[0].turnos.map((t) => t.inicio) : []).toEqual(["22:00", "23:00"]);
+    expect(vista && "canchas" in vista ? vista.canchas[0].turnos.map((t) => [t.inicio, t.estado]) : []).toEqual([
+      ["22:00", "libre"],
+      ["23:00", "libre"],
+      ["00:00", "ocupado"],
+    ]);
   });
 
   it("editar es todo o nada: si el nombre nuevo es inválido, el horario no cambia", async () => {
