@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { io } from "next/cache";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { cargarComplejo } from "@/datos/complejos";
 import { prisma } from "@/datos/prisma";
 import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
-import { SLUG_COMPLEJO_PILOTO } from "./complejo-actual";
+import { exigirSesion } from "@/app/lib/sesion";
+import { accionCerrarSesion } from "@/app/ingresar/acciones";
 import { CopiarLink, FormularioNuevaCancha, TarjetaDeCancha } from "./formularios";
 
-// Configuración de canchas (HU-001b). Parte privada del dueño, SIN protección hasta HU-001a (R13).
+// Configuración de canchas (HU-001b). Parte privada: exige la sesión del dueño (HU-001a R6).
 
 export default function Configuracion() {
   return (
@@ -28,8 +28,8 @@ export default function Configuracion() {
 }
 
 async function ContenidoDeConfiguracion() {
-  await io(); // datos frescos de la base en cada visita, no al compilar
-  const cargado = await cargarComplejo(prisma(), SLUG_COMPLEJO_PILOTO);
+  const { slug } = await exigirSesion(); // sin sesión, redirige a /ingresar (lee la cookie en cada visita)
+  const cargado = await cargarComplejo(prisma(), slug);
   if (!cargado) {
     return (
       <>
@@ -50,7 +50,13 @@ async function ContenidoDeConfiguracion() {
 
   return (
     <>
-      <Encabezado antetitulo="Configuración" titulo={cargado.complejo.nombre} volverA="/" />
+      <Encabezado antetitulo="Configuración" titulo={cargado.complejo.nombre} volverA="/">
+        <form action={accionCerrarSesion} className="mt-4">
+          <button type="submit" className="rounded-lg border border-white/40 px-3 py-2 text-sm font-semibold text-white hover:bg-white/10">
+            Cerrar sesión
+          </button>
+        </form>
+      </Encabezado>
       <Contenido>
         {/* Pantallas anchas: a la izquierda el link y las canchas; a la derecha el formulario, siempre visible. */}
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">

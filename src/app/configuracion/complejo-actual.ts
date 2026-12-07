@@ -1,4 +1,3 @@
-// Complejo que se está configurando.
-// TEMPORAL hasta HU-001a: el complejo saldrá de la sesión del dueño. Mientras tanto la
-// configuración NO está protegida (R13 de HU-001b) y solo debe usarse en local.
+// Complejo del piloto. Solo lo usa la portada provisional para enlazar a los horarios.
+// La configuración ya no lo usa: el complejo sale de la sesión del dueño (HU-001a).
 export const SLUG_COMPLEJO_PILOTO = "canchas-el-potrero";
