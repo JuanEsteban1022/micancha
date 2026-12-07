@@ -50,7 +50,8 @@ jobs:
         run: npm run lint
 
       - name: Tipos
-        run: npx tsc --noEmit
+        # Next genera tipos como LayoutProps en .next/types; en un checkout limpio hay que generarlos antes.
+        run: npx next typegen && npx tsc --noEmit
 
       - name: Pruebas unitarias
         run: npm test
