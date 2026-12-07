@@ -23,9 +23,9 @@ Escenario: Cancelar a pedido del cliente
   Dado que hoy es sábado 5 de diciembre de 2026 a las 15:00
   Y que "Cancha 1" abre de 16:00 a 23:00 con turnos de 60 minutos
   Y que "Cancha 1" tiene reservado hoy el turno de las 19:00 a nombre de "Camilo", apellido "Rojas", celular "3001234567"
-  Cuando Hernán toca esa reserva en la agenda y la cancela con el motivo "Lluvia"
+  Cuando Hernán toca "Cancelar" en esa reserva en la agenda y la cancela con el motivo "Lluvia"
   Entonces vuelve a la agenda del sábado 5 de diciembre con el mensaje "Reserva cancelada: Cancha 1, sábado 5 de diciembre, 19:00"
-  Y la reserva queda cancelada con el motivo "Lluvia" y la fecha y hora de la cancelación
+  Y la reserva queda cancelada con el motivo "Lluvia" el sábado 5 de diciembre de 2026 a las 15:00
   Y el turno de las 19:00 en "Cancha 1" vuelve a aparecer libre en la agenda y en el link público
 
 Escenario: Cancelar una reserva falsa
@@ -50,6 +50,7 @@ Escenario: Motivo demasiado largo
   Y que "Cancha 1" tiene reservado hoy el turno de las 19:00 a nombre de "Camilo", apellido "Rojas", celular "3001234567"
   Cuando Hernán intenta cancelarla con un motivo de 101 caracteres
   Entonces se rechaza con el mensaje "El motivo puede tener máximo 100 caracteres"
+  Y la reserva sigue activa
 
 Escenario: Cancelar un turno que ya empezó
   Dado que hoy es sábado 5 de diciembre de 2026 a las 19:10
@@ -57,6 +58,7 @@ Escenario: Cancelar un turno que ya empezó
   Y que "Cancha 1" tiene reservado hoy el turno de las 19:00 a nombre de "Camilo", apellido "Rojas", celular "3001234567"
   Cuando Hernán intenta cancelar esa reserva con el motivo "Falta de quórum"
   Entonces se rechaza con el mensaje "No se puede cancelar un turno que ya empezó"
+  Y la reserva sigue activa
 
 Escenario: Cancelar una reserva que ya estaba cancelada
   Dado que hoy es sábado 5 de diciembre de 2026 a las 15:00

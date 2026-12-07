@@ -51,6 +51,7 @@ Lo que apareció pero no es de la tarea actual.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - Prueba E2E de la agenda con sesión (fase 5: Playwright).
+- HU-001b: una reserva **en curso** (empezó y no ha terminado) impide eliminar su cancha, y HU-005 no deja cancelarla; el mensaje "Cancélalas primero" no sirve en ese caso. Hay que esperar a que termine. Revisar el mensaje (hallado en la revisión de la spec de HU-005).
 - Pruebas de pantalla de HU-004 con Playwright: volver a la agenda con el mensaje, conservar lo escrito tras un error y el botón "Registrar" solo en turnos válidos (spec §7).
 - En Windows, los procesos de Node de `npm run dev` quedan huérfanos al detener la tarea; un servidor encendido muchas horas termina fallando (`0xC0000142`). Reiniciarlo a mano con `taskkill //PID <pid> //F`.
 - **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
