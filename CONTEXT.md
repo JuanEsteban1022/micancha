@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `feat/hu-002-reservar`: construir HU-002 con TDD |
 | Última tarea cerrada | `feat/diseno-visual` (identidad "cancha deportiva", botón Volver, selector de horas) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Retomar la rama `feat/hu-002-reservar` (creada, vacía) y construir HU-002 con TDD desde `specs/HU-002/spec.md`, con los componentes de `src/app/ui/` |

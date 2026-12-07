@@ -1,0 +1,121 @@
+import type { Hora, Jornada, ReservaExistente } from "./cancha";
+import type { Complejo } from "./complejo";
+import { ErrorDeDominio } from "./errores";
+import { turnosDeCancha } from "./turnos";
+
+/** Lo que el cliente envía desde el link público (HU-002). */
+export interface SolicitudDeReserva {
+  cancha: string;
+  jornada: Jornada;
+  inicio: Hora;
+  cliente: { nombre: string; celular: string; equipo?: string };
+  autorizaDatos: boolean;
+}
+
+/** Reserva validada y lista para guardar. */
+export interface ReservaNueva {
+  canchaId: string;
+  cancha: string;
+  jornada: Jornada;
+  inicio: Hora;
+  fin: Hora;
+  inicioReal: Date;
+  finReal: Date;
+  cliente: { nombre: string; celular: string; equipo: string | null };
+  origen: "link";
+  autorizacionEn: Date;
+}
+
+export interface ContextoDeReserva {
+  ahora: Date;
+  reservasActivas: readonly ReservaExistente[];
+}
+
+const DIAS_DE_LA_VENTANA = 7;
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+const DESFASE_COLOMBIA_MS = 5 * 60 * 60 * 1000; // UTC−5 fijo, sin horario de verano
+
+/** Jornada de hoy en Colombia, sin depender de la zona horaria del proceso. */
+export function jornadaDeHoy(ahora: Date): Jornada {
+  return new Date(ahora.getTime() - DESFASE_COLOMBIA_MS).toISOString().slice(0, 10);
+}
+
+/** Hoy y los 6 días siguientes (R4). */
+export function ventanaDeReserva(ahora: Date): Jornada[] {
+  const hoy = new Date(`${jornadaDeHoy(ahora)}T12:00:00Z`).getTime();
+  return Array.from({ length: DIAS_DE_LA_VENTANA }, (_, i) => new Date(hoy + i * MS_POR_DIA).toISOString().slice(0, 10));
+}
+
+/** R2a: se quitan espacios, guiones y el prefijo +57. */
+export function normalizarCelular(celular: string): string {
+  const sinSeparadores = celular.replace(/[\s-]/g, "");
+  return sinSeparadores.startsWith("+57") ? sinSeparadores.slice(3) : sinSeparadores;
+}
+
+const CELULAR_COLOMBIANO = /^3\d{9}$/;
+
+function seSolapan(turno: { inicioReal: Date; finReal: Date }, reserva: ReservaExistente): boolean {
+  return reserva.inicioReal < turno.finReal && reserva.finReal > turno.inicioReal;
+}
+
+/** Valida una solicitud del link público contra las reglas de HU-002 (R2–R8). */
+export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReserva, contexto: ContextoDeReserva): ReservaNueva {
+  const nombre = solicitud.cliente.nombre.trim();
+  if (nombre === "") {
+    throw new ErrorDeDominio("Escribe tu nombre");
+  }
+  const celular = normalizarCelular(solicitud.cliente.celular);
+  if (!CELULAR_COLOMBIANO.test(celular)) {
+    throw new ErrorDeDominio("Escribe un celular de 10 dígitos que empiece por 3");
+  }
+  if (!solicitud.autorizaDatos) {
+    throw new ErrorDeDominio("Debes aceptar la autorización de tratamiento de datos para reservar");
+  }
+  if (!ventanaDeReserva(contexto.ahora).includes(solicitud.jornada)) {
+    throw new ErrorDeDominio("Solo puedes reservar dentro de los próximos 7 días");
+  }
+
+  const cancha = complejo.cancha(solicitud.cancha);
+  const turno = turnosDeCancha(cancha, solicitud.jornada, []).find((t) => t.inicio === solicitud.inicio);
+  if (!turno) {
+    throw new ErrorDeDominio("Ese horario no está disponible");
+  }
+  if (turno.inicioReal <= contexto.ahora) {
+    throw new ErrorDeDominio("Este horario ya pasó");
+  }
+  const ocupado = contexto.reservasActivas.some(
+    (r) => r.estado === "activa" && r.canchaId === cancha.id && seSolapan(turno, r),
+  );
+  if (ocupado) {
+    throw new ErrorDeDominio("Este horario ya está reservado. Elige otro");
+  }
+
+  const equipo = solicitud.cliente.equipo?.trim() || null;
+  return {
+    canchaId: cancha.id,
+    cancha: cancha.nombre,
+    jornada: turno.jornada,
+    inicio: turno.inicio,
+    fin: turno.fin,
+    inicioReal: turno.inicioReal,
+    finReal: turno.finReal,
+    cliente: { nombre, celular, equipo },
+    origen: "link",
+    autorizacionEn: contexto.ahora,
+  };
+}
+
+/** "jueves 10 de diciembre": el día de la jornada (para un turno de medianoche, el día en que abrió). */
+function diaDeLaJornada(jornada: Jornada): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(`${jornada}T12:00:00-05:00`)).replace(",", "");
+}
+
+/** "Reserva confirmada: Cancha 1, jueves 10 de diciembre, 19:00" */
+export function mensajeDeConfirmacion(reserva: ReservaNueva): string {
+  return `Reserva confirmada: ${reserva.cancha}, ${diaDeLaJornada(reserva.jornada)}, ${reserva.inicio}`;
+}
