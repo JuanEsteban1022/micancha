@@ -7,8 +7,8 @@ import { prisma } from "@/datos/prisma";
 import { esJornadaValida, etiquetaLarga, hoyEnColombia, jornadasDesde, partesDeJornada } from "@/app/lib/fechas";
 import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 
-// Link público del complejo (HU-001b R1, R2). Sin datos personales.
-// La reserva desde aquí llega con HU-002.
+// Link público del complejo (HU-001b R1, R2; HU-002 R8, R8a). Sin datos personales.
+// Cada turno libre lleva al formulario de reserva; los ocupados se muestran sin datos de quien reservó.
 
 const DIAS_VISIBLES = 7;
 
@@ -39,11 +39,12 @@ async function Horarios({ params, searchParams }: Props) {
   const { dia } = await searchParams;
   await connection(); // la hora actual se lee en cada visita, no al compilar
 
-  const hoy = hoyEnColombia(new Date());
+  const ahora = new Date();
+  const hoy = hoyEnColombia(ahora);
   const jornadas = jornadasDesde(hoy, DIAS_VISIBLES);
   const elegida = typeof dia === "string" && esJornadaValida(dia) && jornadas.includes(dia) ? dia : hoy;
 
-  const publica = await vistaPublicaDelComplejo(prisma(), slug, elegida);
+  const publica = await vistaPublicaDelComplejo(prisma(), slug, elegida, ahora);
   if (!publica) notFound();
   const { nombre, vista } = publica;
 
@@ -94,19 +95,33 @@ async function Horarios({ params, searchParams }: Props) {
                       Turnos de {cancha.duracionMinutos} min
                     </span>
                   </div>
-                  {cancha.turnos.length === 0 ? (
+                  {cancha.turnos.every((t) => t.estado === "ocupado") ? (
                     <p className="text-sm text-cesped-800">No quedan horarios libres este día.</p>
-                  ) : (
+                  ) : null}
+                  {cancha.turnos.length > 0 && (
                     <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-2">
-                      {cancha.turnos.map((turno) => (
-                        <li
-                          key={turno.inicio}
-                          className="rounded-xl border-2 border-cesped-200 bg-cesped-50 px-2 py-2.5 text-center"
-                        >
-                          <span className="block font-display text-2xl font-bold leading-none text-cesped-800">{turno.inicio}</span>
-                          <span className="mt-1 block text-xs font-medium text-cesped-600">hasta {turno.fin}</span>
-                        </li>
-                      ))}
+                      {cancha.turnos.map((turno) =>
+                        turno.estado === "libre" ? (
+                          <li key={turno.inicio}>
+                            <Link
+                              href={`/${slug}/reservar?cancha=${encodeURIComponent(cancha.nombre)}&dia=${elegida}&hora=${turno.inicio}`}
+                              aria-label={`Reservar ${cancha.nombre} de ${turno.inicio} a ${turno.fin}`}
+                              className="block rounded-xl border-2 border-cesped-500 bg-cesped-50 px-2 py-2.5 text-center transition-colors hover:bg-amarillo-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-amarillo-400"
+                            >
+                              <span className="block font-display text-2xl font-bold leading-none text-cesped-800">{turno.inicio}</span>
+                              <span className="mt-1 block text-xs font-medium text-cesped-700">hasta {turno.fin}</span>
+                            </Link>
+                          </li>
+                        ) : (
+                          <li
+                            key={turno.inicio}
+                            className="rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-100 px-2 py-2.5 text-center text-zinc-500"
+                          >
+                            <span className="block font-display text-2xl font-bold leading-none line-through">{turno.inicio}</span>
+                            <span className="mt-1 block text-xs font-semibold uppercase tracking-wide">Ocupado</span>
+                          </li>
+                        ),
+                      )}
                     </ul>
                   )}
                 </Tarjeta>
