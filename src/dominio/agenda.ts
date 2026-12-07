@@ -1,0 +1,170 @@
+// Agenda del dueño (HU-003). TypeScript puro: recibe canchas y reservas ya cargadas.
+import type { Cancha, Hora, Jornada } from "./cancha";
+import { jornadaDeHoy } from "./reservas";
+import { turnosDeCancha, type Turno } from "./turnos";
+
+export interface ClienteDeReserva {
+  nombre: string;
+  apellido: string;
+  celular: string;
+  equipo: string | null;
+}
+
+/** Reserva con los datos que solo ve el dueño (R2). */
+export interface ReservaDeAgenda {
+  id: string;
+  canchaId: string;
+  jornada: Jornada;
+  inicioReal: Date;
+  finReal: Date;
+  estado: "activa" | "cancelada";
+  origen: "link" | "manual";
+  cliente: ClienteDeReserva;
+}
+
+/** Cancha con su borrado lógico (HU-001b R4). */
+export interface CanchaDeAgenda extends Cancha {
+  eliminadaEn: Date | null;
+}
+
+export interface EntradaDeAgenda {
+  inicio: Hora;
+  fin: Hora;
+  inicioReal: Date;
+  finReal: Date;
+  estado: "libre" | "ocupado";
+  /** Ya empezó (R3c): se muestra en gris. */
+  pasado: boolean;
+  reserva?: { id: string; nombre: string; celular: string; equipo: string | null; origen: "link" | "manual" };
+}
+
+export interface CanchaEnAgenda {
+  nombre: string;
+  eliminada: boolean;
+  entradas: EntradaDeAgenda[];
+}
+
+export interface AgendaDelDia {
+  jornada: Jornada;
+  esHoy: boolean;
+  esPasada: boolean;
+  /** El complejo no tiene canchas activas: "Aún no tienes canchas". */
+  sinCanchas: boolean;
+  canchas: CanchaEnAgenda[];
+}
+
+export interface DatosDeAgenda {
+  canchas: readonly CanchaDeAgenda[];
+  reservas: readonly ReservaDeAgenda[];
+  ahora: Date;
+}
+
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+const DESFASE_COLOMBIA_MS = 5 * 60 * 60 * 1000; // UTC−5 fijo
+const JORNADA = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** "19:00": hora real en Colombia, sin depender de la zona horaria del proceso. */
+function horaEnColombia(instante: Date): Hora {
+  return new Date(instante.getTime() - DESFASE_COLOMBIA_MS).toISOString().slice(11, 16);
+}
+
+/** "Camilo Rojas"; solo "Camilo" si el apellido está vacío (R3). */
+export function nombreCompleto(nombre: string, apellido: string): string {
+  return [nombre.trim(), apellido.trim()].filter(Boolean).join(" ");
+}
+
+/** Enlaces para llamar y abrir WhatsApp (R3b). MiCancha no envía nada: solo abre una app externa. */
+export function enlacesDeContacto(celular: string): { llamar: string; whatsapp: string } {
+  return { llamar: `tel:+57${celular}`, whatsapp: `https://wa.me/57${celular}` };
+}
+
+/** Suma (o resta) días a una jornada. */
+export function sumarDias(jornada: Jornada, dias: number): Jornada {
+  return new Date(new Date(`${jornada}T12:00:00Z`).getTime() + dias * MS_POR_DIA).toISOString().slice(0, 10);
+}
+
+/** La jornada de la dirección si es una fecha real entre 2020 y 2100; si no, hoy (R6a). */
+export function jornadaPedidaOHoy(valor: string | undefined, ahora: Date): Jornada {
+  const partes = valor ? JORNADA.exec(valor) : null;
+  if (partes) {
+    const [anio, mes, dia] = partes.slice(1).map(Number);
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+    const existe = fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
+    if (existe && anio >= 2020 && anio <= 2100) return valor as Jornada;
+  }
+  return jornadaDeHoy(ahora);
+}
+
+function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgenda {
+  return {
+    inicio: horaEnColombia(reserva.inicioReal),
+    fin: horaEnColombia(reserva.finReal),
+    inicioReal: reserva.inicioReal,
+    finReal: reserva.finReal,
+    estado: "ocupado",
+    pasado: reserva.inicioReal <= ahora,
+    reserva: {
+      id: reserva.id,
+      nombre: nombreCompleto(reserva.cliente.nombre, reserva.cliente.apellido),
+      celular: reserva.cliente.celular,
+      equipo: reserva.cliente.equipo,
+      origen: reserva.origen,
+    },
+  };
+}
+
+function entradaLibre(turno: Turno, ahora: Date): EntradaDeAgenda {
+  return { ...turno, estado: "libre", pasado: turno.inicioReal <= ahora };
+}
+
+const seSolapan = (turno: Turno, reserva: ReservaDeAgenda) =>
+  reserva.inicioReal < turno.finReal && reserva.finReal > turno.inicioReal;
+
+const porInicio = (a: EntradaDeAgenda, b: EntradaDeAgenda) => a.inicioReal.getTime() - b.inicioReal.getTime();
+
+/** Agenda de una jornada (R3, R3c, R6, R6b, R7, R7a, R7b). */
+export function agendaDelDia(datos: DatosDeAgenda & { jornada: Jornada }): AgendaDelDia {
+  const { canchas, reservas, ahora, jornada } = datos;
+  const hoy = jornadaDeHoy(ahora);
+  const esPasada = jornada < hoy;
+  const activasDelDia = reservas.filter((r) => r.estado === "activa" && r.jornada === jornada);
+
+  const enAgenda: CanchaEnAgenda[] = [];
+  for (const cancha of canchas) {
+    const suyas = activasDelDia.filter((r) => r.canchaId === cancha.id);
+    const eliminada = cancha.eliminadaEn !== null;
+
+    if (eliminada || esPasada) {
+      // R6b: una cancha eliminada solo muestra lo que ya empezó. R7a: en el pasado, solo la lista de reservas.
+      const visibles = eliminada ? suyas.filter((r) => r.inicioReal <= ahora) : suyas;
+      if (visibles.length > 0) {
+        enAgenda.push({
+          nombre: cancha.nombre,
+          eliminada,
+          entradas: visibles.map((r) => entradaDeReserva(r, ahora)).sort(porInicio),
+        });
+      }
+      continue;
+    }
+
+    // R7b: hoy y futuro, grilla del horario vigente; cada reserva con sus horas reales tapa los turnos que pisa.
+    const libres = turnosDeCancha(cancha, jornada, [])
+      .filter((turno) => !suyas.some((r) => seSolapan(turno, r)))
+      .map((turno) => entradaLibre(turno, ahora));
+    const ocupadas = suyas.map((r) => entradaDeReserva(r, ahora));
+    enAgenda.push({ nombre: cancha.nombre, eliminada: false, entradas: [...libres, ...ocupadas].sort(porInicio) });
+  }
+
+  return {
+    jornada,
+    esHoy: jornada === hoy,
+    esPasada,
+    sinCanchas: !canchas.some((c) => c.eliminadaEn === null),
+    canchas: enAgenda,
+  };
+}
+
+/** 7 jornadas desde `desde` (R5). Cada día es la agenda de ese día. */
+export function agendaDeLaSemana(datos: DatosDeAgenda & { desde: Jornada }): AgendaDelDia[] {
+  return Array.from({ length: 7 }, (_, i) => agendaDelDia({ ...datos, jornada: sumarDias(datos.desde, i) }));
+}
