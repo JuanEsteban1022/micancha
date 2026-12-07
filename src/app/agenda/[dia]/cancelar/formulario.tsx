@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { MOTIVOS_SUGERIDOS } from "@/dominio";
 import { claseDeBoton, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 import { accionCancelarReserva, type ResultadoDeCancelacion } from "../../acciones";
 
@@ -11,7 +10,8 @@ import { accionCancelarReserva, type ResultadoDeCancelacion } from "../../accion
 const SIN_RESULTADO: ResultadoDeCancelacion = {};
 const ERRORES_DEL_MOTIVO = ["Escribe el motivo de la cancelación", "El motivo puede tener máximo 100 caracteres"];
 
-export function FormularioDeCancelacion({ reservaId }: { reservaId: string }) {
+// Las sugerencias llegan desde la página (servidor): así el dominio no viaja al navegador.
+export function FormularioDeCancelacion({ reservaId, sugerencias }: { reservaId: string; sugerencias: readonly string[] }) {
   const [resultado, accion, enviando] = useActionState(accionCancelarReserva, SIN_RESULTADO);
   const [motivo, setMotivo] = useState("");
   const errorDelMotivo = resultado.error && ERRORES_DEL_MOTIVO.includes(resultado.error) ? resultado.error : undefined;
@@ -29,7 +29,7 @@ export function FormularioDeCancelacion({ reservaId }: { reservaId: string }) {
       <Tarjeta className="space-y-3">
         <TituloSeccion>Motivo</TituloSeccion>
         <div className="flex flex-wrap gap-2" aria-label="Motivos sugeridos">
-          {MOTIVOS_SUGERIDOS.map((sugerido) => (
+          {sugerencias.map((sugerido) => (
             <button
               key={sugerido}
               type="button"

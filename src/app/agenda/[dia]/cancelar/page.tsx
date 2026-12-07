@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { leerReservaParaCancelar } from "@/datos/cancelaciones";
 import { prisma } from "@/datos/prisma";
-import { comprobarCancelable, ErrorDeDominio, horaEnColombia, jornadaPedidaOHoy, nombreCompleto } from "@/dominio";
+import { comprobarCancelable, ErrorDeDominio, horaEnColombia, jornadaPedidaOHoy, MOTIVOS_SUGERIDOS, nombreCompleto } from "@/dominio";
 import { etiquetaLarga } from "@/app/lib/fechas";
 import { exigirSesion } from "@/app/lib/sesion";
 import { Aviso, claseDeBoton, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
@@ -52,15 +52,17 @@ async function ContenidoDeCancelacion({ params, searchParams }: Props) {
   }
 
   if (problema || !reserva) {
+    // Si la reserva existe, se vuelve a su día, no al de la dirección.
+    const volver = reserva ? `/agenda/${reserva.jornada}` : volverALaAgenda;
     return (
       <>
-        <Encabezado antetitulo="Cancelar reserva" titulo={etiquetaLarga(jornada)} volverA={volverALaAgenda}>
+        <Encabezado antetitulo="Cancelar reserva" titulo={etiquetaLarga(reserva?.jornada ?? jornada)} volverA={volver}>
           <NavDueno actual="agenda" />
         </Encabezado>
         <Contenido>
           <div className="space-y-4">
             <Aviso tono="alerta">{problema}</Aviso>
-            <Link href={volverALaAgenda} className={claseDeBoton("cancha")}>
+            <Link href={volver} className={claseDeBoton("cancha")}>
               Volver a la agenda
             </Link>
           </div>
@@ -95,7 +97,7 @@ async function ContenidoDeCancelacion({ params, searchParams }: Props) {
               <dd>{reserva.cliente.celular}</dd>
             </dl>
           </Tarjeta>
-          <FormularioDeCancelacion reservaId={reserva.id} />
+          <FormularioDeCancelacion reservaId={reserva.id} sugerencias={MOTIVOS_SUGERIDOS} />
         </div>
       </Contenido>
     </>

@@ -1,6 +1,6 @@
 // Cancelación de reservas (HU-005). El slug sale de la sesión (R1): una reserva de otro complejo
 // no existe para esta sesión. Las reglas están en src/dominio/cancelacion.ts.
-import { ErrorDeDominio, validarCancelacion, type ReservaACancelar } from "@/dominio";
+import { validarCancelacion, type ReservaACancelar } from "@/dominio";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 /** La reserva con lo que muestra la pantalla de confirmación, solo si es del complejo; si no, null. */
@@ -42,7 +42,8 @@ export async function cancelarReserva(
   if (count === 0) {
     // Cambió entre la lectura y la escritura: la relectura dice por qué (ya cancelada, ya no existe…).
     validarCancelacion(await leerReservaParaCancelar(db, slug, id), motivo, ahora);
-    throw new ErrorDeDominio("Esta reserva ya estaba cancelada"); // no debería llegar aquí
+    // Inalcanzable salvo una anomalía (nada reactiva una reserva): que se vea como error, no como mensaje.
+    throw new Error(`cancelarReserva: la reserva ${id} no cambió y la relectura no explica por qué`);
   }
   return { ...cancelacion.reserva, estado: "cancelada" };
 }
