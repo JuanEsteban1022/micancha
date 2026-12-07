@@ -1,0 +1,26 @@
+# Revisión con IA de cada PR (fase 5, docs/guias/05-construccion-calidad.md). El agente comenta el PR;
+# la persona decide qué aceptar y fusiona. Necesita el secreto CLAUDE_CODE_OAUTH_TOKEN (/install-github-app).
+name: Revisión con IA
+on:
+  pull_request:
+    types: [opened, synchronize]
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR: ${{ github.event.pull_request.number }}
+            Revisa este PR contra la spec de la historia en specs/ y las reglas de CLAUDE.md.
+            Publica un solo comentario en español con: veredicto, hallazgos con archivo y línea, y qué no revisaste.
+          claude_args: '--allowedTools "Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"'

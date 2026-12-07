@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `chore/revision-ia`: revisión con IA de los PR en GitHub Actions |
 | Última tarea cerrada | `test/e2e-playwright` (E2E del flujo principal y de la doble reserva; arreglo de HU-002) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Revisión con IA de los PR en GitHub Actions (`chore/revision-ia`; el usuario ejecuta `/install-github-app` y crea el secreto `CLAUDE_CODE_OAUTH_TOKEN`); con eso se cierra la fase 5. Después, fase 6 (despliegue) |
