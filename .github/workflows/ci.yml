@@ -14,7 +14,8 @@ permissions:
 jobs:
   calidad:
     name: Lint, pruebas, build y E2E
-    runs-on: ubuntu-latest
+    # Versión fija: ubuntu-latest ya es 26.04, que Playwright 1.57 no soporta (y así el CI no cambia solo).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # La E2E vacía la base de PRUEBAS: dos ejecuciones a la vez se pisarían. Se encolan (no se cancelan).
     concurrency:
