@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | — |
+| Tarea en curso | `chore/ci`: pipeline de CI (lint, pruebas unitarias, build y E2E) |
 | Última tarea cerrada | `chore/revision-ia` (revisión con IA de los PR; fase 5 completa) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Fase 6: leer `docs/guias/06-despliegue.md` y proponer el plan (decidir antes el hosting: Vercel Hobby no es comercial, ver Pendientes y ADR-0001) |

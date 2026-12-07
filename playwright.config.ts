@@ -5,6 +5,8 @@ import "dotenv/config";
 import { defineConfig, devices } from "@playwright/test";
 
 const PUERTO = 3100;
+/** En GitHub Actions (Linux) se usa Chromium y la app ya viene compilada por el paso "build" del pipeline. */
+const EN_CI = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: "e2e",
@@ -21,11 +23,13 @@ export default defineConfig({
     timezoneId: "America/Bogota",
     trace: "retain-on-failure",
   },
-  // En Windows se usa el Edge instalado (Chromium por dentro): la descarga de Chromium de Playwright se
-  // quedaba colgada al descomprimir. En CI (Linux) se puede volver a "chromium" con `npx playwright install`.
-  projects: [{ name: "edge", use: { ...devices["Desktop Edge"], channel: "msedge" } }],
+  // En local (Windows) se usa el Edge instalado (Chromium por dentro): la descarga de Chromium de Playwright
+  // se quedaba colgada al descomprimir. En CI (Linux) se usa Chromium (`npx playwright install --with-deps chromium`).
+  projects: EN_CI
+    ? [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }]
+    : [{ name: "edge", use: { ...devices["Desktop Edge"], channel: "msedge" } }],
   webServer: {
-    command: `npm run build && npx next start -p ${PUERTO}`,
+    command: EN_CI ? `npx next start -p ${PUERTO}` : `npm run build && npx next start -p ${PUERTO}`,
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: false,
     timeout: 300_000,
