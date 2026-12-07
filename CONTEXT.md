@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `docs/spec-hu-003`: spec de HU-003 (agenda del dueño) |
 | Última tarea cerrada | `feat/hu-001a-iniciar-sesion` (login del dueño; configuración protegida) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Spec y construcción de HU-003 (agenda del dueño); luego HU-004 y HU-005 |
