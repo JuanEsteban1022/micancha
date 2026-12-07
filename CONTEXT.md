@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | — |
+| Tarea en curso | `docs/spec-hu-005`: escribir la spec de HU-005 (cancelar una reserva) |
 | Última tarea cerrada | `feat/hu-004-reserva-manual` (reserva manual del dueño) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Spec de HU-005 (cancelar una reserva) y luego construirla; después la prueba E2E con Playwright |
