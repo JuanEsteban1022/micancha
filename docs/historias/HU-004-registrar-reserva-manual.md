@@ -23,6 +23,7 @@
 ```gherkin
 Escenario: Registrar una reserva que llegó por WhatsApp
   Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
   Y que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
   Cuando Hernán toca ese turno en la agenda y lo registra a nombre de "Andrés", apellido "Gómez", celular "3109876543", y marca que el cliente autorizó el uso de sus datos
   Entonces vuelve a la agenda del viernes 11 de diciembre con el mensaje "Reserva registrada: Cancha 2, viernes 11 de diciembre, 20:00"
@@ -32,50 +33,64 @@ Escenario: Registrar una reserva que llegó por WhatsApp
 
 Escenario: Reservar a más de 7 días
   Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 1" abre de 16:00 a 23:00 con turnos de 60 minutos
   Y que "Cancha 1" tiene libre el turno del domingo 20 de diciembre a las 18:00
   Cuando Hernán registra ese turno a nombre de "Andrés", apellido "Gómez", celular "3109876543", con la autorización marcada
   Entonces ve el mensaje "Reserva registrada: Cancha 1, domingo 20 de diciembre, 18:00"
 
 Escenario: Reservar el último día permitido
   Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 1" abre de 16:00 a 23:00 con turnos de 60 minutos
   Y que "Cancha 1" tiene libre el turno del viernes 5 de marzo de 2027 a las 18:00
   Cuando Hernán registra ese turno a nombre de "Andrés", apellido "Gómez", celular "3109876543", con la autorización marcada
   Entonces ve el mensaje "Reserva registrada: Cancha 1, viernes 5 de marzo, 18:00"
 
 Escenario: Reservar a más de 90 días
   Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 1" abre de 16:00 a 23:00 con turnos de 60 minutos
   Cuando Hernán intenta registrar "Cancha 1" el sábado 6 de marzo de 2027 a las 18:00 a nombre de "Andrés", apellido "Gómez", celular "3109876543", con la autorización marcada
   Entonces se rechaza con el mensaje "Solo puedes registrar reservas hasta 90 días adelante"
 
 Escenario: Sin marcar la autorización del cliente
-  Dado que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
+  Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
+  Y que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
   Cuando Hernán intenta registrarlo a nombre de "Andrés", apellido "Gómez", celular "3109876543", sin marcar la autorización
   Entonces se rechaza con el mensaje "Confirma que el cliente autorizó el uso de sus datos"
 
 Escenario: Turno ya reservado desde el link
-  Dado que "Cancha 2" tiene reservado el turno del viernes 11 de diciembre a las 20:00 a nombre de "Camilo", apellido "Rojas", desde el link
-  Cuando Hernán intenta registrar ese mismo turno a nombre de "Andrés", apellido "Gómez"
+  Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
+  Y que "Cancha 2" tiene reservado el turno del viernes 11 de diciembre a las 20:00 a nombre de "Camilo", apellido "Rojas", desde el link
+  Cuando Hernán intenta registrar ese mismo turno a nombre de "Andrés", apellido "Gómez", celular "3109876543", con la autorización marcada
   Entonces se rechaza con el mensaje "Este horario ya está reservado por Camilo Rojas"
 
 Escenario: El dueño y un cliente reservan el mismo turno al mismo tiempo
-  Dado que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
-  Cuando Hernán lo registra a mano a nombre de "Andrés", apellido "Gómez", y Camilo Rojas lo reserva desde el link al mismo tiempo
+  Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
+  Y que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
+  Cuando Hernán lo registra a mano a nombre de "Andrés", apellido "Gómez", celular "3109876543", con la autorización marcada, y Camilo Rojas lo reserva desde el link al mismo tiempo
   Entonces solo una de las dos reservas queda confirmada
   Y si gana Camilo, Hernán ve el mensaje "Este horario ya está reservado por Camilo Rojas"
   Y si gana Hernán, Camilo ve el mensaje "Este horario ya está reservado. Elige otro"
 
 Escenario: Registrar un turno que ya empezó
   Dado que hoy es sábado 5 de diciembre de 2026 a las 20:15
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
   Cuando Hernán intenta registrar "Cancha 2" hoy a las 20:00 a nombre de "Andrés", apellido "Gómez", celular "3109876543", con la autorización marcada
   Entonces se rechaza con el mensaje "Este horario ya pasó"
 
 Escenario: Falta el celular
-  Dado que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
-  Cuando Hernán intenta registrarlo a nombre de "Andrés", apellido "Gómez", sin celular
+  Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
+  Y que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
+  Cuando Hernán intenta registrarlo a nombre de "Andrés", apellido "Gómez", sin celular, con la autorización marcada
   Entonces se rechaza con el mensaje "Escribe un celular de 10 dígitos que empiece por 3"
 
 Escenario: Falta el apellido
-  Dado que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
+  Dado que hoy es sábado 5 de diciembre de 2026 a las 10:00
+  Y que "Cancha 2" abre de 18:00 a 22:00 con turnos de 60 minutos
+  Y que "Cancha 2" tiene libre el turno del viernes 11 de diciembre a las 20:00
   Cuando Hernán intenta registrarlo a nombre de "Andrés", sin apellido, celular "3109876543", con la autorización marcada
   Entonces se rechaza con el mensaje "Escribe el apellido del cliente"
 ```
