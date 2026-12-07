@@ -16,7 +16,7 @@ export function BotonVolver({ alternativa }: { alternativa: string }) {
         if (vieneDeLaApp && window.history.length > 1) router.back();
         else router.push(alternativa);
       }}
-      className="flex items-center gap-1 rounded-lg py-2 pr-3 text-sm font-semibold text-white hover:text-amarillo-300"
+      className="flex min-h-11 items-center gap-1 rounded-lg py-2.5 pr-3 text-sm font-semibold text-white hover:text-amarillo-300"
     >
       <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="currentColor">
         <path d="M12.7 4.3a1 1 0 010 1.4L8.4 10l4.3 4.3a1 1 0 01-1.4 1.4l-5-5a1 1 0 010-1.4l5-5a1 1 0 011.4 0z" />

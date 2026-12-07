@@ -95,7 +95,7 @@ async function Horarios({ params, searchParams }: Props) {
                     </span>
                   </div>
                   {cancha.turnos.length === 0 ? (
-                    <p className="text-sm text-cesped-800/70">No quedan horarios libres este día.</p>
+                    <p className="text-sm text-cesped-800">No quedan horarios libres este día.</p>
                   ) : (
                     <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-2">
                       {cancha.turnos.map((turno) => (

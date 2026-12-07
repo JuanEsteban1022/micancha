@@ -36,8 +36,9 @@ function Mensaje({ resultado }: { resultado: ResultadoDeAccion }) {
   return null;
 }
 
+// Borde cesped-500 (3.5:1 sobre blanco, WCAG 1.4.11) y anillo de foco visible con teclado.
 const claseCampo =
-  "mt-1 w-full rounded-xl border-2 border-cesped-100 bg-white px-3 py-2.5 text-base text-cesped-900 focus:border-cesped-500 focus:outline-none";
+  "mt-1 w-full rounded-xl border-2 border-cesped-500 bg-white px-3 py-2.5 text-base text-cesped-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-amarillo-400";
 const claseEtiqueta = "text-sm font-semibold text-cesped-800";
 
 function SelectorDeHora({ nombre, valor }: { nombre: string; valor: string }) {
@@ -68,7 +69,7 @@ function CamposDeCancha({ cancha }: { cancha?: Cancha }) {
         Cierra
         <SelectorDeHora nombre="cierre" valor={cancha?.cierre ?? "23:00"} />
       </label>
-      <p className="col-span-2 -mt-1 text-xs text-cesped-700/80">
+      <p className="col-span-2 -mt-1 text-xs text-cesped-700">
         Si cierra después de medianoche (p. ej., 01:00), elige esa hora: se entiende que es del día siguiente.
       </p>
       <label className={`col-span-2 ${claseEtiqueta}`}>
@@ -122,14 +123,19 @@ export function TarjetaDeCancha({ cancha }: { cancha: Cancha }) {
 
   return (
     <article className="overflow-hidden rounded-2xl border border-cesped-100 bg-white shadow-sm">
-      <div className="flex items-center gap-3 border-l-8 border-cesped-600 p-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center gap-3 border-l-8 border-cesped-600 p-4">
+        <div className="min-w-0 flex-1 basis-48">
           <h3 className="font-display text-2xl font-bold uppercase leading-tight text-cesped-900">{cancha.nombre}</h3>
           <p className="text-sm text-cesped-700">
             {cancha.apertura} a {cancha.cierre} · turnos de {cancha.duracionMinutos} min
           </p>
         </div>
-        <button type="button" onClick={() => setEditando(true)} className={claseDeBoton("secundario")}>
+        <button
+          type="button"
+          onClick={() => setEditando(true)}
+          className={claseDeBoton("secundario")}
+          aria-label={`Editar ${cancha.nombre}`}
+        >
           Editar
         </button>
         <form
@@ -157,7 +163,7 @@ export function CopiarLink({ link }: { link: string }) {
   const [copiado, setCopiado] = useState(false);
   return (
     <div className="flex items-center gap-2">
-      <code className="min-w-0 flex-1 truncate rounded-xl border-2 border-cesped-100 bg-cesped-50 px-3 py-2.5 text-sm text-cesped-900">
+      <code className="min-w-0 flex-1 truncate rounded-xl border-2 border-cesped-500 bg-cesped-50 px-3 py-2.5 text-sm text-cesped-900">
         {link}
       </code>
       <button

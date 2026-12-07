@@ -70,7 +70,7 @@ async function ContenidoDeConfiguracion() {
               <span className="font-display text-lg font-bold text-cesped-700">{cargado.canchas.length} de 3</span>
             </div>
             {cargado.canchas.length === 0 && (
-              <Aviso>Todavía no tienes canchas. Agrega la primera abajo.</Aviso>
+              <Aviso>Todavía no tienes canchas. Agrega la primera con el formulario.</Aviso>
             )}
             {cargado.canchas.map((cancha) => (
               <TarjetaDeCancha key={cancha.id} cancha={cancha} />
@@ -78,11 +78,9 @@ async function ContenidoDeConfiguracion() {
           </section>
           </div>
 
-          {cargado.canchas.length < 3 && (
-            <div className="lg:sticky lg:top-6">
-              <FormularioNuevaCancha />
-            </div>
-          )}
+          <div className="lg:sticky lg:top-6">
+            <FormularioNuevaCancha />
+          </div>
         </div>
       </Contenido>
     </>

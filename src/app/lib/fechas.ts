@@ -17,18 +17,6 @@ export function jornadasDesde(jornada: Jornada, cantidad: number): Jornada[] {
   return Array.from({ length: cantidad }, (_, i) => hoyEnColombia(new Date(mediodia + i * MS_POR_DIA)));
 }
 
-/** "jue 10 dic" */
-export function etiquetaCorta(jornada: Jornada): string {
-  return new Intl.DateTimeFormat("es-CO", {
-    timeZone: ZONA,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  })
-    .format(new Date(`${jornada}T12:00:00-05:00`))
-    .replaceAll(".", "");
-}
-
 /** "jueves 10 de diciembre" */
 export function etiquetaLarga(jornada: Jornada): string {
   return new Intl.DateTimeFormat("es-CO", {
