@@ -41,7 +41,7 @@ Usa solo términos del PRD. Si propones uno nuevo, márcalo con *(nuevo)*.
 | Duración del turno | valor | minutos: 60 o 90 |
 | Turno | valor | cancha, jornada, inicio real, fin real. Se calcula a partir del horario y la duración; no se guarda |
 | Jornada | valor | fecha de apertura (America/Bogota) |
-| Cliente | valor | nombre, celular, equipo (opcional) |
+| Cliente | valor | nombre, apellido, celular, equipo (opcional) |
 | Celular | valor | 10 dígitos que empiezan por 3 |
 | Origen | valor | link / manual |
 | Autorización de datos | valor | fecha y hora, quién la registró (el cliente en el link o el dueño en la reserva manual) |

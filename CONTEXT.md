@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `feat/diseno-visual` (identidad "cancha deportiva", botón Volver, selector de horas) |
+| Última tarea cerrada | `feat/hu-002-reservar` (HU-002: reservar desde el link, de punta a punta) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Retomar la rama `feat/hu-002-reservar` (creada, vacía) y construir HU-002 con TDD desde `specs/HU-002/spec.md`, con los componentes de `src/app/ui/` |
+| Siguiente paso | Spec y construcción de HU-001a (iniciar sesión del dueño), para proteger `/configuracion`; luego HU-003, HU-004 y HU-005 |
 
 ---
 
@@ -51,11 +51,18 @@ Lo que apareció pero no es de la tarea actual.
 - El link se arma desde el nombre del complejo y la ruta busca por `slug`: usar `slug` en HU-001a; reservar `configuracion` como slug; URL pública por variable de entorno al desplegar.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
+- **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
 - Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-002-reservar · Reservar desde el link (HU-002) · 2026-12-07
+- Entregable: reserva de punta a punta desde el link público: turnos libres como botones, ocupados tachados, formulario (nombre, apellido, celular, equipo, autorización con aviso de privacidad en borrador) y confirmación con resumen. Dominio (`solicitarReserva`, `vistaPublica` con estado libre/ocupado), repositorio (`reservarDesdeLink`, traduce 23P01), migración `clienteApellido`. 11 escenarios con su test; 83 tests unitarios y 27 de integración en verde. Probado por el usuario en el navegador.
+- Decisiones: los turnos se tocan, no se escriben; los ocupados se ven como "Ocupado" y los pasados se ocultan; nombre y apellido obligatorios en dos campos, máximo 40 caracteres; celular limitado a 10 dígitos y limpiado solo; los datos se conservan tras un error; la jornada cambia a las 06:00 para poder reservar turnos de madrugada; la regla anti-solapamiento la garantiza la base de datos (comprobado con prueba de fuego).
+- Aprendí: tras una migración hay que reiniciar el servidor de desarrollo (conserva el cliente de Prisma viejo); en Windows detener una tarea no siempre cierra el proceso de Node; probar en el navegador destapó tres mejoras que los tests no veían (apellido, límite del celular, formulario que se vaciaba tras un error).
+- Pendiente: limitar reservas masivas antes del piloto; aviso de privacidad pendiente de revisión legal; spec de HU-004 con apellido.
 
 ### feat/diseno-visual · Identidad visual "cancha deportiva" · 2026-12-07
 - Entregable: estilo "cancha deportiva" (verde césped, líneas de cancha en CSS, amarillo de acento, títulos Barlow Condensed); componentes en `src/app/ui/` (encabezado, tarjetas, botones, avisos, balón); botón Volver; selector de horas en la configuración; pantallas que aprovechan el ancho (7 días en fila, canchas lado a lado, configuración en dos columnas). Revisión de accesibilidad aplicada (contraste de campos y textos, foco visible, objetivos táctiles).

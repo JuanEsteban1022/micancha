@@ -149,11 +149,15 @@ export async function eliminarCancha(db: PrismaClient, slug: string, nombre: str
   await db.cancha.update({ where: { id }, data: { eliminadaEn: ahora } });
 }
 
-/** Lo que ve un cliente en el link público para una jornada. Null si el complejo no existe. */
+/**
+ * Lo que ve un cliente en el link público para una jornada. Null si el complejo no existe.
+ * Con `ahora`, se ocultan los turnos que ya empezaron (HU-002 R8a).
+ */
 export async function vistaPublicaDelComplejo(
   db: PrismaClient,
   slug: string,
   jornada: Jornada,
+  ahora?: Date,
 ): Promise<{ nombre: string; vista: VistaPublica } | null> {
   const cargado = await cargarComplejo(db, slug);
   if (!cargado) return null;
@@ -168,7 +172,10 @@ export async function vistaPublicaDelComplejo(
       inicio: { lt: new Date(inicioDeJornada.getTime() + 2 * MS_POR_DIA) },
     },
   });
-  return { nombre: cargado.complejo.nombre, vista: vistaPublica(cargado.complejo, jornada, reservas.map(aReservaExistente)) };
+  return {
+    nombre: cargado.complejo.nombre,
+    vista: vistaPublica(cargado.complejo, jornada, reservas.map(aReservaExistente), ahora),
+  };
 }
 
 async function reservasActivasDesde(db: PrismaClient, canchaIds: string[], ahora: Date): Promise<ReservaExistente[]> {

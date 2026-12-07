@@ -65,6 +65,8 @@ model Reserva {
   estado            EstadoReserva @default(activa)
   origen            OrigenReserva
   clienteNombre     String
+  /// Obligatorio desde 2026-12-07 (HU-002 R2). Las reservas anteriores quedan con "".
+  clienteApellido   String        @default("")
   /// 10 dígitos, empieza por 3.
   clienteCelular    String
   clienteEquipo     String?
