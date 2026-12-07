@@ -3,7 +3,6 @@
 // Server Action de HU-002: reservar un turno desde el link público (sin cuenta).
 // Es pública a propósito (R1): cualquiera con el link puede reservar. Las reglas las aplica el
 // dominio y la base; aquí solo se leen los campos del formulario.
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/datos/prisma";
 import { reservarDesdeLink } from "@/datos/reservas";
 import { ErrorDeDominio, mensajeDeConfirmacion } from "@/dominio";
@@ -38,7 +37,9 @@ export async function accionReservar(_previo: ResultadoDeReserva, formData: Form
       },
       new Date(),
     );
-    revalidatePath(`/${slug}`);
+    // Sin revalidatePath: haría que Next redibujara esta página, que al ver el turno ocupado cambia el
+    // formulario (con la confirmación) por "ya no está disponible". Las páginas públicas ya leen la
+    // disponibilidad en cada visita (connection()). Hallado por la E2E (e2e/doble-reserva.spec.ts).
     return {
       confirmacion: {
         mensaje: mensajeDeConfirmacion(reserva),
