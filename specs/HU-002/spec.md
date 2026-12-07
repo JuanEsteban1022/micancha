@@ -67,18 +67,26 @@ Escenario: Sin apellido
   Dado que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
   Cuando Camilo intenta reservarlo con nombre "Camilo", sin apellido, y celular "3001234567"
   Entonces se rechaza con el mensaje "Escribe tu apellido"
+
+Escenario: Turno de madrugada de la jornada que sigue abierta
+  Dado que "Cancha 2" abre de 22:00 a 03:00
+  Y que hoy es martes 8 de diciembre de 2026 a las 00:30
+  Cuando Camilo reserva el turno de las 01:00 de la jornada del lunes 7 de diciembre con nombre "Camilo", apellido "Rojas", celular "3001234567" y acepta la autorización de datos
+  Entonces ve el mensaje "Reserva confirmada: Cancha 2, lunes 7 de diciembre, 01:00"
 ```
 
 ## 3. Reglas de negocio
 **Acceso y datos del cliente**
 - **R1.** El link es público y no pide crear cuenta. _(Historia, notas; PRD §5)_
 - **R2.** Datos obligatorios: nombre, **apellido** y celular colombiano de 10 dígitos que empieza por 3. El nombre del equipo es opcional. Nombre y apellido van en dos campos separados, para evitar reservas solo con un nombre común como "Juan". _(Historia, notas; apellido decidido con el usuario el 2026-12-07)_
+- **R2b.** Nombre, apellido y equipo tienen **máximo 40 caracteres** cada uno (después de quitar los espacios del inicio y del final). Es una acción pública: sin tope se podrían guardar textos enormes. (decidido con el usuario el 2026-12-07)
 - **R2a.** El celular se normaliza antes de validar: se quitan espacios, guiones y el prefijo +57. "300 123 4567", "300-123-4567" y "+57 3001234567" se guardan como "3001234567". (decidido con el usuario el 2026-12-07)
 - **R3.** Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012), con el aviso de privacidad visible en el formulario. La autorización queda registrada con su fecha y hora. _(Historia, notas; PRD §7)_
 - **R3a.** El **responsable del tratamiento** es el dueño del complejo; MiCancha actúa como encargado. El texto del aviso es un **borrador pendiente de revisión legal** antes del piloto. (decidido con el usuario el 2026-12-07)
 
 **Qué turnos se pueden reservar**
 - **R4.** Ventana de 7 jornadas: hoy y los 6 días siguientes (si hoy es sábado 5, del sábado 5 al viernes 11). Se cuenta por jornadas, sin partir la noche: el turno de las 00:00 de la jornada del viernes 11 está dentro de la ventana aunque ocurra el sábado 12. _(Historia, notas; HU-001b R12)_
+- **R4a.** La **jornada de hoy** cambia a las **06:00**, no a medianoche: entre las 00:00 y las 06:00 sigue vigente la jornada de la noche anterior, porque 06:00 es el cierre máximo tras medianoche (HU-001b R7). Así, a las 00:30 del martes 8 se puede reservar el turno de la 01:00 de la jornada del lunes 7. La ventana de 7 jornadas se cuenta desde la jornada vigente. (decidido con el usuario el 2026-12-07)
 - **R5.** No se puede reservar un turno que ya empezó. Se decide con la fecha y hora reales en Colombia. _(Historia, notas)_
 - **R6.** La reserva ocupa exactamente un turno de la cancha, con la duración del turno configurada en ese momento (60 o 90 minutos). _(HU-001b R5, R9; dominio: Turno)_
 - **R6a.** El cliente elige el turno tocándolo en la lista; nunca escribe la hora. Aun así, el servidor valida que la hora enviada sea un turno de esa cancha y jornada: si alguien manipula la petición, se rechaza. (decidido con el usuario el 2026-12-07)
@@ -103,10 +111,10 @@ Escenario: Sin apellido
 | cancha | referencia a una cancha activa del complejo | Sí | Debe existir |
 | jornada | fecha AAAA-MM-DD | Sí | Dentro de la ventana de 7 jornadas (R4) |
 | hora de inicio | hora HH:MM | Sí | Debe ser un turno de esa cancha en esa jornada (R6), que no haya empezado (R5) |
-| nombre | texto | Sí | No vacío, sin espacios al inicio ni al final (R2) |
-| apellido | texto | Sí | No vacío, sin espacios al inicio ni al final (R2) |
+| nombre | texto | Sí | No vacío, sin espacios al inicio ni al final, máximo 40 caracteres (R2, R2b) |
+| apellido | texto | Sí | No vacío, sin espacios al inicio ni al final, máximo 40 caracteres (R2, R2b) |
 | celular | texto | Sí | Tras normalizar (R2a): 10 dígitos, empieza por 3 (R2). En la pantalla el campo solo admite números, máximo 10; al pegar "+57 300 123 4567" queda "3001234567" |
-| equipo | texto | No | — |
+| equipo | texto | No | Máximo 40 caracteres (R2b) |
 | autorización de datos | sí/no | Sí | Debe ser "sí" (R3) |
 
 | Salida | Tipo | Descripción |
@@ -123,6 +131,10 @@ Escenario: Sin apellido
 | Sin autorización | No acepta la autorización de datos (R3) | "Debes aceptar la autorización de tratamiento de datos para reservar" |
 | Nombre vacío | El nombre está vacío o solo tiene espacios (R2) (decidido con el usuario el 2026-12-07) | "Escribe tu nombre" |
 | Apellido vacío | El apellido está vacío o solo tiene espacios (R2) | "Escribe tu apellido" |
+| Nombre muy largo | Más de 40 caracteres (R2b) (decidido con el usuario el 2026-12-07) | "El nombre puede tener máximo 40 caracteres" |
+| Apellido muy largo | Más de 40 caracteres (R2b) (decidido con el usuario el 2026-12-07) | "El apellido puede tener máximo 40 caracteres" |
+| Equipo muy largo | Más de 40 caracteres (R2b) (decidido con el usuario el 2026-12-07) | "El equipo puede tener máximo 40 caracteres" |
+| Complejo inexistente | El link no corresponde a ningún complejo (petición manipulada o complejo eliminado mientras el cliente reservaba). Añadido tras la revisión del 2026-12-07 | "Este complejo ya no existe" |
 | Hora que no es un turno | La hora enviada no corresponde a un turno de esa cancha en esa jornada (R6a). Desde la pantalla no ocurre (decidido con el usuario el 2026-12-07) | "Ese horario no está disponible" |
 
 ## 5. Fuera de alcance

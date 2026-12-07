@@ -17,6 +17,9 @@ describe("formulario de reserva", () => {
   it.each([
     ["Escribe tu nombre", "nombre"],
     ["Escribe tu apellido", "apellido"],
+    ["El nombre puede tener máximo 40 caracteres", "nombre"],
+    ["El apellido puede tener máximo 40 caracteres", "apellido"],
+    ["El equipo puede tener máximo 40 caracteres", "equipo"],
     ["Escribe un celular de 10 dígitos que empiece por 3", "celular"],
     ["Debes aceptar la autorización de tratamiento de datos para reservar", "autorizaDatos"],
     ["Este horario ya está reservado. Elige otro", undefined],

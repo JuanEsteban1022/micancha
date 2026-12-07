@@ -11,6 +11,8 @@
 - El link es público y no pide crear cuenta.
 - El cliente ve y reserva turnos en una ventana de 7 días: hoy y los 6 días siguientes (si hoy es sábado 5, del sábado 5 al viernes 11). No puede reservar turnos que ya empezaron ni fuera de esa ventana.
 - Todas las horas son de Colombia (America/Bogota). Para la spec: los tests usan un reloj fijo.
+- La jornada de hoy cambia a las 06:00, no a medianoche: entre las 00:00 y las 06:00 sigue abierta la de la noche anterior (06:00 es el cierre máximo tras medianoche), así que sus turnos de madrugada que aún no empiezan se pueden reservar (decidido con el usuario el 2026-12-07).
+- Nombre, apellido y equipo: máximo 40 caracteres cada uno (decidido con el usuario el 2026-12-07).
 - La ventana de 7 días se cuenta por jornadas (HU-001b): los turnos después de medianoche cuentan en la jornada en que abrió la cancha, sin partir la noche. La regla de turno ya pasado usa la fecha y hora reales.
 - Datos obligatorios: nombre, apellido (en dos campos) y celular colombiano (10 dígitos, empieza por 3). Nombre del equipo: opcional. El apellido evita reservas solo con un nombre común como "Juan" (decidido con el usuario el 2026-12-07).
 - Para reservar, el cliente acepta la autorización de tratamiento de datos personales (Ley 1581 de 2012). El aviso de privacidad está visible en el formulario.
@@ -80,6 +82,12 @@ Escenario: Sin apellido
   Dado que "Cancha 1" tiene libre el turno del jueves 10 de diciembre a las 19:00
   Cuando Camilo intenta reservarlo con nombre "Camilo", sin apellido, y celular "3001234567"
   Entonces se rechaza con el mensaje "Escribe tu apellido"
+
+Escenario: Turno de madrugada de la jornada que sigue abierta
+  Dado que "Cancha 2" abre de 22:00 a 03:00
+  Y que hoy es martes 8 de diciembre de 2026 a las 00:30
+  Cuando Camilo reserva el turno de las 01:00 de la jornada del lunes 7 de diciembre con nombre "Camilo", apellido "Rojas", celular "3001234567" y acepta la autorización de datos
+  Entonces ve el mensaje "Reserva confirmada: Cancha 2, lunes 7 de diciembre, 01:00"
 ```
 
 ## Revisión INVEST

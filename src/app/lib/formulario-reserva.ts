@@ -11,12 +11,15 @@ export function limpiarCelular(valor: string): string {
   return sinIndicativo.slice(0, 10);
 }
 
-export type CampoDeReserva = "nombre" | "apellido" | "celular" | "autorizaDatos";
+export type CampoDeReserva = "nombre" | "apellido" | "celular" | "equipo" | "autorizaDatos";
 
 /** Mensajes exactos de specs/HU-002/spec.md §4 y el campo que señalan. */
 const CAMPO_POR_MENSAJE: Record<string, CampoDeReserva> = {
   "Escribe tu nombre": "nombre",
   "Escribe tu apellido": "apellido",
+  "El nombre puede tener máximo 40 caracteres": "nombre",
+  "El apellido puede tener máximo 40 caracteres": "apellido",
+  "El equipo puede tener máximo 40 caracteres": "equipo",
   "Escribe un celular de 10 dígitos que empiece por 3": "celular",
   "Debes aceptar la autorización de tratamiento de datos para reservar": "autorizaDatos",
 };

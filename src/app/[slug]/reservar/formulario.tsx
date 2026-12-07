@@ -54,6 +54,7 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
   const refNombre = useRef<HTMLInputElement>(null);
   const refApellido = useRef<HTMLInputElement>(null);
   const refCelular = useRef<HTMLInputElement>(null);
+  const refEquipo = useRef<HTMLInputElement>(null);
   const refAutoriza = useRef<HTMLInputElement>(null);
   const refAlerta = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -66,6 +67,8 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
           ? refApellido.current
           : campo === "celular"
             ? refCelular.current
+            : campo === "equipo"
+              ? refEquipo.current
             : campo === "autorizaDatos"
               ? refAutoriza.current
               : refAlerta.current;
@@ -126,6 +129,7 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
               name="nombre"
               autoComplete="given-name"
               placeholder="Camilo"
+              maxLength={40}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               aria-invalid={campoConError === "nombre"}
@@ -141,6 +145,7 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
               name="apellido"
               autoComplete="family-name"
               placeholder="Rojas"
+              maxLength={40}
               value={apellido}
               onChange={(e) => setApellido(e.target.value)}
               aria-invalid={campoConError === "apellido"}
@@ -175,12 +180,17 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
         <label className={claseEtiqueta}>
           Equipo <span className="font-normal text-cesped-700">(opcional)</span>
           <input
+            ref={refEquipo}
             name="equipo"
             placeholder="Los Pibes"
+            maxLength={40}
             value={equipo}
             onChange={(e) => setEquipo(e.target.value)}
-            className={claseCampo(false)}
+            aria-invalid={campoConError === "equipo"}
+            aria-describedby={campoConError === "equipo" ? "error-equipo" : undefined}
+            className={claseCampo(campoConError === "equipo")}
           />
+          <ErrorDeCampo id="error-equipo" mensaje={errorDe("equipo")} />
         </label>
       </Tarjeta>
 
@@ -207,6 +217,7 @@ export function FormularioDeReserva({ slug, complejo, cancha, jornada, inicio, f
             checked={autoriza}
             onChange={(e) => setAutoriza(e.target.checked)}
             aria-invalid={campoConError === "autorizaDatos"}
+            aria-describedby={campoConError === "autorizaDatos" ? "error-autoriza" : undefined}
             className="mt-0.5 h-5 w-5 shrink-0 accent-cesped-700 focus-visible:ring-4 focus-visible:ring-amarillo-400"
           />
           <span>Autorizo el tratamiento de mis datos personales según el aviso de privacidad.</span>

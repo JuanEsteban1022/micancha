@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { vistaPublicaDelComplejo } from "@/datos/complejos";
 import { prisma } from "@/datos/prisma";
-import { esJornadaValida, etiquetaLarga, hoyEnColombia, jornadasDesde, partesDeJornada } from "@/app/lib/fechas";
+import { esJornadaValida, etiquetaLarga, jornadasDesde, partesDeJornada } from "@/app/lib/fechas";
+import { jornadaDeHoy } from "@/dominio";
 import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 
 // Link público del complejo (HU-001b R1, R2; HU-002 R8, R8a). Sin datos personales.
@@ -40,7 +41,7 @@ async function Horarios({ params, searchParams }: Props) {
   await connection(); // la hora actual se lee en cada visita, no al compilar
 
   const ahora = new Date();
-  const hoy = hoyEnColombia(ahora);
+  const hoy = jornadaDeHoy(ahora); // R4a: la jornada cambia a las 06:00, no a medianoche
   const jornadas = jornadasDesde(hoy, DIAS_VISIBLES);
   const elegida = typeof dia === "string" && esJornadaValida(dia) && jornadas.includes(dia) ? dia : hoy;
 

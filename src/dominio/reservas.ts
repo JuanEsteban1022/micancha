@@ -34,10 +34,15 @@ export interface ContextoDeReserva {
 const DIAS_DE_LA_VENTANA = 7;
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
 const DESFASE_COLOMBIA_MS = 5 * 60 * 60 * 1000; // UTC−5 fijo, sin horario de verano
+/** HU-001b R7: el cierre tras medianoche es máximo a las 06:00; hasta esa hora sigue la jornada anterior. */
+const CAMBIO_DE_JORNADA_MS = 6 * 60 * 60 * 1000;
 
-/** Jornada de hoy en Colombia, sin depender de la zona horaria del proceso. */
+/**
+ * Jornada vigente en Colombia (R4a): cambia a las 06:00, no a medianoche. A las 00:30 del martes
+ * sigue abierta la jornada del lunes. No depende de la zona horaria del proceso.
+ */
 export function jornadaDeHoy(ahora: Date): Jornada {
-  return new Date(ahora.getTime() - DESFASE_COLOMBIA_MS).toISOString().slice(0, 10);
+  return new Date(ahora.getTime() - DESFASE_COLOMBIA_MS - CAMBIO_DE_JORNADA_MS).toISOString().slice(0, 10);
 }
 
 /** Hoy y los 6 días siguientes (R4). */
@@ -53,6 +58,7 @@ export function normalizarCelular(celular: string): string {
 }
 
 const CELULAR_COLOMBIANO = /^3\d{9}$/;
+const MAXIMO_DE_CARACTERES = 40; // R2b
 
 function seSolapan(turno: { inicioReal: Date; finReal: Date }, reserva: ReservaExistente): boolean {
   return reserva.inicioReal < turno.finReal && reserva.finReal > turno.inicioReal;
@@ -64,10 +70,20 @@ export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReser
   if (nombre === "") {
     throw new ErrorDeDominio("Escribe tu nombre");
   }
+  if (nombre.length > MAXIMO_DE_CARACTERES) {
+    throw new ErrorDeDominio("El nombre puede tener máximo 40 caracteres");
+  }
   // R2: el apellido evita reservas solo con un nombre común como "Juan".
   const apellido = solicitud.cliente.apellido.trim();
   if (apellido === "") {
     throw new ErrorDeDominio("Escribe tu apellido");
+  }
+  if (apellido.length > MAXIMO_DE_CARACTERES) {
+    throw new ErrorDeDominio("El apellido puede tener máximo 40 caracteres");
+  }
+  const equipo = solicitud.cliente.equipo?.trim() || null;
+  if (equipo && equipo.length > MAXIMO_DE_CARACTERES) {
+    throw new ErrorDeDominio("El equipo puede tener máximo 40 caracteres");
   }
   const celular = normalizarCelular(solicitud.cliente.celular);
   if (!CELULAR_COLOMBIANO.test(celular)) {
@@ -95,7 +111,6 @@ export function solicitarReserva(complejo: Complejo, solicitud: SolicitudDeReser
     throw new ErrorDeDominio("Este horario ya está reservado. Elige otro");
   }
 
-  const equipo = solicitud.cliente.equipo?.trim() || null;
   return {
     canchaId: cancha.id,
     cancha: cancha.nombre,

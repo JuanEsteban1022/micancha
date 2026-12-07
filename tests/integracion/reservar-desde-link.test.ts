@@ -81,4 +81,10 @@ describe("HU-002 · Reservar una hora libre desde el link (integración)", () =>
       "Este horario ya está reservado. Elige otro",
     );
   });
+
+  it("un complejo que no existe da un mensaje para el cliente, no un error técnico", async () => {
+    await expect(reservarDesdeLink(db, "no-existe", solicitud("Camilo"), SABADO_5_A_LAS_10)).rejects.toThrow(
+      "Este complejo ya no existe",
+    );
+  });
 });

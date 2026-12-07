@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   Complejo,
   ErrorDeDominio,
+  jornadaDeHoy,
   mensajeDeConfirmacion,
   solicitarReserva,
   vistaPublica,
@@ -128,6 +129,18 @@ describe("HU-002 · Reservar una hora libre desde el link", () => {
     );
   });
 
+  it("Turno de madrugada de la jornada que sigue abierta", () => {
+    const complejo = complejoPiloto();
+    complejo.registrarCancha({ nombre: "Cancha 2", apertura: "22:00", cierre: "03:00", duracionMinutos: 60 });
+
+    const reserva = solicitarReserva(complejo, solicitud({ cancha: "Cancha 2", jornada: "2026-12-07", inicio: "01:00" }), {
+      ahora: enColombia("2026-12-08T00:30"),
+      reservasActivas: [],
+    });
+
+    expect(mensajeDeConfirmacion(reserva)).toBe("Reserva confirmada: Cancha 2, lunes 7 de diciembre, 01:00");
+  });
+
   it("Sin apellido", () => {
     esperarRechazo(
       () =>
@@ -163,6 +176,38 @@ describe("HU-002 · reglas adicionales", () => {
       expect(reserva.cliente.celular).toBe("3001234567");
     },
   );
+
+  it.each([
+    [{ nombre: "N".repeat(41) }, "El nombre puede tener máximo 40 caracteres"],
+    [{ apellido: "A".repeat(41) }, "El apellido puede tener máximo 40 caracteres"],
+    [{ equipo: "E".repeat(41) }, "El equipo puede tener máximo 40 caracteres"],
+  ])("R2b: más de 40 caracteres se rechaza (%o)", (cambio, mensaje) => {
+    const cliente = { nombre: "Camilo", apellido: "Rojas", celular: "3001234567", ...cambio };
+    esperarRechazo(() => solicitarReserva(complejoPiloto(), solicitud({ cliente }), sinReservas), mensaje);
+  });
+
+  it("R2b: exactamente 40 caracteres se acepta", () => {
+    const cliente = { nombre: "N".repeat(40), apellido: "A".repeat(40), celular: "3001234567", equipo: "E".repeat(40) };
+    expect(() => solicitarReserva(complejoPiloto(), solicitud({ cliente }), sinReservas)).not.toThrow();
+  });
+
+  it("R4a: la jornada de hoy cambia a las 06:00, no a medianoche", () => {
+    expect(jornadaDeHoy(enColombia("2026-12-08T00:30"))).toBe("2026-12-07");
+    expect(jornadaDeHoy(enColombia("2026-12-08T05:59"))).toBe("2026-12-07");
+    expect(jornadaDeHoy(enColombia("2026-12-08T06:00"))).toBe("2026-12-08");
+  });
+
+  it("R4a: a las 00:30 un turno de la jornada anterior que ya empezó no se puede reservar", () => {
+    const complejo = complejoPiloto();
+    esperarRechazo(
+      () =>
+        solicitarReserva(complejo, solicitud({ cancha: "Cancha 3", jornada: "2026-12-07", inicio: "00:00" }), {
+          ahora: enColombia("2026-12-08T00:30"),
+          reservasActivas: [],
+        }),
+      "Este horario ya pasó",
+    );
+  });
 
   it("R6a: una hora que no es un turno de la cancha se rechaza", () => {
     esperarRechazo(

@@ -22,7 +22,8 @@ export async function reservarDesdeLink(
 ): Promise<ReservaNueva> {
   const cargado = await cargarComplejo(db, slug);
   if (!cargado) {
-    throw new Error(`No existe el complejo "${slug}"`);
+    // Petición manipulada o complejo eliminado mientras el cliente reservaba.
+    throw new ErrorDeDominio("Este complejo ya no existe");
   }
 
   // Reservas activas que pueden cruzarse con la jornada (una jornada puede llegar a las 06:00 del día siguiente).
