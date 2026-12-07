@@ -1,5 +1,6 @@
 // Sesión del dueño en el servidor (HU-001a). Se lee en cada petición (Next 16: dentro de <Suspense>).
 // La cookie es httpOnly: el código del navegador no puede leerla. En la base solo está su hash.
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { obtenerSesion } from "@/datos/acceso";
@@ -17,7 +18,11 @@ export async function tokenDeSesion(): Promise<string | undefined> {
  * directamente con un POST, sin pasar por la página.
  */
 export async function exigirSesion(): Promise<{ cuentaId: string; slug: string }> {
-  const sesion = await obtenerSesion(prisma(), await tokenDeSesion(), new Date());
+  const token = await tokenDeSesion();
+  // Next 16: avisar que sigue una lectura de la hora y de la base que depende de cada petición;
+  // sin esto, al prerenderizar para la navegación instantánea falla con "unstable value new Date()".
+  await io();
+  const sesion = await obtenerSesion(prisma(), token, new Date());
   if (!sesion) redirect("/ingresar");
   if (sesion.estado === "vencida") redirect("/ingresar?vencida=1");
   return { cuentaId: sesion.cuentaId, slug: sesion.slug };
