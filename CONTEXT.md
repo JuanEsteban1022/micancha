@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `feat/hu-001a-iniciar-sesion` (login del dueño; configuración protegida) |
+| Última tarea cerrada | `docs/spec-hu-003` (spec de HU-003, sin preguntas abiertas) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Spec y construcción de HU-003 (agenda del dueño); luego HU-004 y HU-005 |
+| Siguiente paso | Crear `feat/hu-003-agenda` y construir HU-003 con TDD desde `specs/HU-003/spec.md`; luego HU-004 y HU-005 |
 
 ---
 
@@ -56,6 +56,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/spec-hu-003 · Spec de HU-003 (agenda del dueño) · 2026-12-07
+- Entregable: `specs/HU-003/spec.md` (9 escenarios idénticos a la historia, reglas R1–R8 con R3a–R3c, R5a, R6a, R6b, R7a, R7b; sección 7 con las reglas que se prueban sin Gherkin; sin preguntas abiertas).
+- Decisiones: nombre y apellido con botones de llamar y WhatsApp; "hoy" cambia a las 06:00; turnos pasados en gris; retroceder semanas sin límite; los días pasados muestran solo la lista de reservas; las canchas eliminadas conservan sus reservas en la agenda; los escenarios fijan hora y horario, con 3 escenarios nuevos.
+- Aprendí: revisar una spec también encuentra problemas serios: sin hora fija, los escenarios con reglas que dependen del reloj no se pueden probar, y el modelo de datos (solo el horario actual) limitaba lo que la agenda podía mostrar del pasado.
+- Pendiente: el escenario de reserva manual se probará insertando la reserva en la base hasta que exista HU-004.
 
 ### feat/hu-001a-iniciar-sesion · Iniciar sesión del dueño (HU-001a) · 2026-12-07
 - Entregable: `/ingresar`, cerrar sesión, `/configuracion` y cada una de sus acciones protegidas (el complejo sale de la sesión), aviso de sesión vencida; dominio de acceso (intentos, bloqueo, sesión de 14 días); contraseñas con scrypt; token en cookie httpOnly y solo su hash en la base; `npm run db:crear-cuenta`. 8 escenarios con su test; 98 tests unitarios y 40 de integración en verde. Probado por el usuario en el navegador.
