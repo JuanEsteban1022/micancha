@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `docs/spec-hu-005`: escribir la spec de HU-005 (cancelar una reserva) |
-| Última tarea cerrada | `feat/hu-004-reserva-manual` (reserva manual del dueño) |
+| Tarea en curso | — |
+| Última tarea cerrada | `docs/spec-hu-005` (spec de HU-005, sin preguntas abiertas) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Spec de HU-005 (cancelar una reserva) y luego construirla; después la prueba E2E con Playwright |
+| Siguiente paso | Crear `feat/hu-005-cancelar-reserva` y construir HU-005 con TDD desde `specs/HU-005/spec.md`; después la prueba E2E con Playwright |
 
 ---
 
@@ -52,6 +52,7 @@ Lo que apareció pero no es de la tarea actual.
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - Prueba E2E de la agenda con sesión (fase 5: Playwright).
 - HU-001b: una reserva **en curso** (empezó y no ha terminado) impide eliminar su cancha, y HU-005 no deja cancelarla; el mensaje "Cancélalas primero" no sirve en ese caso. Hay que esperar a que termine. Revisar el mensaje (hallado en la revisión de la spec de HU-005).
+- Pruebas de pantalla de HU-005 con Playwright: botón "Cancelar" solo en reservas que no han empezado, sugerencias del motivo, conservar lo escrito tras un error y volver a la agenda con el mensaje (spec §7).
 - Pruebas de pantalla de HU-004 con Playwright: volver a la agenda con el mensaje, conservar lo escrito tras un error y el botón "Registrar" solo en turnos válidos (spec §7).
 - En Windows, los procesos de Node de `npm run dev` quedan huérfanos al detener la tarea; un servidor encendido muchas horas termina fallando (`0xC0000142`). Reiniciarlo a mano con `taskkill //PID <pid> //F`.
 - **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
@@ -60,6 +61,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/spec-hu-005 · Spec de HU-005 (cancelar una reserva) · 2026-12-07
+- Entregable: `specs/HU-005/spec.md` (6 escenarios idénticos a la historia, todos con hora y horario; reglas R1–R12 con R3a, R4a, R10a y R11a; sección 7 separada entre servidor y E2E; sin preguntas abiertas). Revisada por el subagente revisor.
+- Decisiones: cancelar desde una pantalla de confirmación; motivo obligatorio de máximo 100 caracteres con sugerencias; la cancelada no aparece en la agenda; al terminar se vuelve a la agenda del día; el aviso lee la reserva por id; la pantalla hace las mismas comprobaciones al abrirse; cancelación atómica; no se guarda quién canceló.
+- Aprendí: un patrón que funcionó en una historia (el aviso por id de HU-004) no siempre se copia tal cual: hay que comprobar qué datos tiene disponibles.
+- Pendiente: pruebas de pantalla con Playwright; la reserva en curso que impide eliminar su cancha (HU-001b).
 
 ### feat/hu-004-reserva-manual · Reserva manual del dueño (HU-004) · 2026-12-07
 - Entregable: botón "Registrar" en los turnos libres de la agenda del día y formulario `/agenda/AAAA-MM-DD/registrar`; dominio `reserva-manual.ts`; repositorio `guardarReservaManual` (origen manual, `autorizacionEn`, `creadaPorCuentaId`). 10 escenarios con su test; 170 tests unitarios y 53 de integración en verde. Probado por el usuario en el navegador. Revisada por el subagente revisor.
