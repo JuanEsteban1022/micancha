@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `feat/hu-001b-pantallas`: pantallas de configuración y link público conectadas a la base |
-| Última tarea cerrada | `chore/persistencia` (Prisma + Neon, esquema base y restricción de no solapamiento) |
+| Tarea en curso | — |
+| Última tarea cerrada | `feat/hu-001b-pantallas` (configuración de canchas y link público conectados a la base) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Pantallas de HU-001b (configuración y link público) conectadas a la base: primera pantalla real |
+| Siguiente paso | Escribir la spec de HU-002 (reservar desde el link) y construirla con TDD |
 
 ---
 
@@ -55,6 +55,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-001b-pantallas · Pantallas de configuración y link público · 2026-12-07
+- Entregable: `/configuracion` (canchas: agregar, editar, eliminar; link con botón Copiar) y link público `/canchas-el-potrero` (turnos libres de hoy y los 6 días siguientes); `Complejo.reconstruir`; repositorio `src/datos/complejos.ts`; `npm run db:sembrar`. 42 tests unitarios y 23 de integración en verde. Probado por el usuario en el navegador.
+- Decisiones: el dominio se reconstruye desde la base con ids UUID; el repositorio carga el agregado, deja que el dominio valide y guarda una sola vez; páginas con `io()`/`connection()` dentro de `Suspense` (Next 16); estilos mínimos a propósito hasta tener el flujo completo; datos iniciales con SQL idempotente.
+- Aprendí: Next 16 obliga a declarar qué datos son por petición y leer su propia documentación evitó usar APIs antiguas; dos escrituras para una sola acción del usuario dejaban cambios a medias: validar todo en el dominio y guardar una vez.
+- Pendiente: identidad visual de MiCancha, carreras entre pestañas para el máximo de 3 canchas, ruta inexistente con HTTP 200.
 
 ### chore/persistencia · Prisma + Neon y restricción de no solapamiento · 2026-12-07
 - Entregable: Prisma 7.10.1 + adaptador de Neon; esquema base con las 5 tablas del MVP; 2 migraciones aplicadas a la base principal y a la de pruebas; restricción `Reserva_sin_solapamiento` (EXCLUDE USING gist) y 2 CHECK escritos a mano; `src/datos/prisma.ts`; 12 tests de integración (`npm run test:integracion`), incluida la concurrencia; guardarraíl del dominio ampliado a `src/datos` y `src/generated`.
