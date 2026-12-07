@@ -37,6 +37,8 @@ export interface EntradaDeAgenda {
   pasado: boolean;
   /** HU-004 R4: libre, sin empezar y de una cancha activa: tiene botón "Registrar". */
   registrable: boolean;
+  /** HU-005 R9: ocupada y sin empezar: tiene botón "Cancelar". */
+  cancelable: boolean;
   reserva?: { id: string; nombre: string; celular: string; equipo: string | null; origen: "link" | "manual" };
 }
 
@@ -70,7 +72,7 @@ const DESFASE_COLOMBIA_MS = 5 * 60 * 60 * 1000; // UTC−5 fijo
 const JORNADA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** "19:00": hora real en Colombia, sin depender de la zona horaria del proceso. */
-function horaEnColombia(instante: Date): Hora {
+export function horaEnColombia(instante: Date): Hora {
   return new Date(instante.getTime() - DESFASE_COLOMBIA_MS).toISOString().slice(11, 16);
 }
 
@@ -116,6 +118,7 @@ function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgend
     estado: "ocupado",
     pasado: reserva.inicioReal <= ahora,
     registrable: false,
+    cancelable: reserva.inicioReal > ahora, // HU-005 R9
     reserva: {
       id: reserva.id,
       nombre: nombreCompleto(reserva.cliente.nombre, reserva.cliente.apellido),
@@ -129,7 +132,7 @@ function entradaDeReserva(reserva: ReservaDeAgenda, ahora: Date): EntradaDeAgend
 function entradaLibre(turno: Turno, ahora: Date, dentroDelLimite: boolean): EntradaDeAgenda {
   const pasado = turno.inicioReal <= ahora;
   // Solo llegan aquí turnos de canchas activas en hoy o en el futuro (R7b); HU-004 R4 y R5.
-  return { ...turno, estado: "libre", pasado, registrable: !pasado && dentroDelLimite };
+  return { ...turno, estado: "libre", pasado, registrable: !pasado && dentroDelLimite, cancelable: false };
 }
 
 const seSolapan = (turno: Turno, reserva: ReservaDeAgenda) =>
