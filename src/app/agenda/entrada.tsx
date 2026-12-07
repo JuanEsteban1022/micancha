@@ -34,13 +34,14 @@ export function EntradaDelDia({ entrada }: { entrada: EntradaDeAgenda }) {
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-cesped-800">{r.celular}</span>
-        <a href={contacto.llamar} className="rounded-lg border border-cesped-500 px-2.5 py-1 font-semibold text-cesped-800 hover:bg-white">
+        <a href={contacto.llamar} aria-label={`Llamar a ${r.nombre}`} className="rounded-lg border border-cesped-500 px-2.5 py-1 font-semibold text-cesped-800 hover:bg-white">
           Llamar
         </a>
         <a
           href={contacto.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`WhatsApp con ${r.nombre} (abre otra pestaña)`}
           className="rounded-lg border border-cesped-500 px-2.5 py-1 font-semibold text-cesped-800 hover:bg-white"
         >
           WhatsApp

@@ -274,4 +274,60 @@ describe("HU-003 · reglas sin escenario", () => {
   ])("la fecha de la dirección %s se toma como %s", (valor, esperada) => {
     expect(jornadaPedidaOHoy(valor, SABADO_5_A_LAS_10)).toBe(esperada);
   });
+
+  // Revisión de HU-003 (2026-12-07).
+  it("una cancha eliminada y otra nueva con el mismo nombre se distinguen por su id", () => {
+    const canchas = [
+      cancha("c3-vieja", "Cancha 3", "16:00", "23:00", 60, enColombia("2026-12-02T09:00")),
+      cancha("c3-nueva", "Cancha 3", "16:00", "23:00"),
+    ];
+    const reservas = [
+      reserva("c3-vieja", "2026-12-01", "2026-12-01T19:00", "2026-12-01T20:00", { nombre: "Camilo", apellido: "Rojas" }),
+      reserva("c3-nueva", "2026-12-01", "2026-12-01T20:00", "2026-12-01T21:00", { nombre: "Andrés", apellido: "Gómez" }),
+    ];
+
+    const agenda = agendaDelDia({ canchas, reservas, ahora: SABADO_5_A_LAS_10, jornada: "2026-12-01" });
+
+    expect(agenda.canchas.map((c) => [c.id, c.nombre, c.eliminada])).toEqual([
+      ["c3-vieja", "Cancha 3", true],
+      ["c3-nueva", "Cancha 3", false],
+    ]);
+  });
+
+  it("R7 con R6b y R7a: una reserva cancelada no aparece ni en una cancha eliminada ni en un día pasado", () => {
+    const canchas = [cancha("c1", "Cancha 1", "16:00", "23:00"), cancha("c3", "Cancha 3", "16:00", "23:00", 60, enColombia("2026-12-02T09:00"))];
+    const reservas = [
+      reserva("c1", "2026-12-01", "2026-12-01T19:00", "2026-12-01T20:00", { nombre: "Camilo" }, { estado: "cancelada" }),
+      reserva("c3", "2026-12-01", "2026-12-01T19:00", "2026-12-01T20:00", { nombre: "Andrés" }, { estado: "cancelada" }),
+    ];
+
+    const agenda = agendaDelDia({ canchas, reservas, ahora: SABADO_5_A_LAS_10, jornada: "2026-12-01" });
+
+    expect(agenda.canchas).toEqual([]);
+  });
+
+  it("varias reservas canceladas solapadas no ocupan el turno", () => {
+    const canchas = [cancha("c1", "Cancha 1", "18:00", "21:00")];
+    const reservas = [
+      reserva("c1", "2026-12-10", "2026-12-10T19:00", "2026-12-10T20:00", { nombre: "Camilo" }, { estado: "cancelada" }),
+      reserva("c1", "2026-12-10", "2026-12-10T19:00", "2026-12-10T20:00", { nombre: "Andrés" }, { estado: "cancelada" }),
+    ];
+
+    const agenda = agendaDelDia({ canchas, reservas, ahora: SABADO_5_A_LAS_10, jornada: "2026-12-10" });
+
+    expect(agenda.canchas[0].entradas.map((e) => [e.inicio, e.estado])).toEqual([
+      ["18:00", "libre"],
+      ["19:00", "libre"],
+      ["20:00", "libre"],
+    ]);
+  });
+
+  it("una reserva que termina a medianoche muestra 00:00 como fin", () => {
+    const canchas = [cancha("c3", "Cancha 3", "18:00", "01:00")];
+    const reservas = [reserva("c3", "2026-12-10", "2026-12-10T23:00", "2026-12-11T00:00", { nombre: "Camilo" })];
+
+    const agenda = agendaDelDia({ canchas, reservas, ahora: SABADO_5_A_LAS_10, jornada: "2026-12-10" });
+
+    expect(agenda.canchas[0].entradas.find((e) => e.estado === "ocupado")).toMatchObject({ inicio: "23:00", fin: "00:00" });
+  });
 });

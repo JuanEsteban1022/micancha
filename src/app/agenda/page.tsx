@@ -79,11 +79,13 @@ async function ContenidoDeLaSemana({ searchParams }: Props) {
                     {/* R5a: tocar el día abre su vista del día. */}
                     <Link
                       href={`/agenda/${dia.jornada}`}
-                      aria-label={`Ver el día ${diaSemana} ${numero} de ${mes}`}
                       className={`block h-full rounded-2xl border-2 p-3 transition-colors hover:border-amarillo-400 ${
                         dia.esHoy ? "border-cesped-600 bg-cesped-50" : "border-cesped-100 bg-white"
                       } ${dia.esPasada ? "opacity-70" : ""}`}
                     >
+                      <span className="sr-only">
+                        Ver el día{dia.esHoy ? " de hoy," : ""} con {ocupadas.length === 1 ? "1 reserva" : `${ocupadas.length} reservas`}:
+                      </span>
                       <p className="font-display uppercase text-cesped-700">
                         <span className="text-xs font-bold tracking-widest">{dia.esHoy ? "Hoy" : diaSemana}</span>{" "}
                         <span className="text-2xl font-extrabold text-cesped-900">{numero}</span>{" "}
@@ -95,11 +97,12 @@ async function ContenidoDeLaSemana({ searchParams }: Props) {
                         <ul className="mt-2 space-y-1 text-sm">
                           {ocupadas.map(({ cancha, entrada }) => (
                             <li
-                              key={`${cancha.nombre}-${entrada.inicioReal.toISOString()}`}
+                              key={`${cancha.id}-${entrada.inicioReal.toISOString()}`}
                               className={entrada.pasado ? "text-cesped-700 opacity-60" : "text-cesped-900"}
                             >
                               <span className="font-bold">{entrada.inicio}</span> · {cancha.nombre}
                               {cancha.eliminada ? " (eliminada)" : ""} · {entrada.reserva?.nombre}
+                              {entrada.pasado && <span className="sr-only"> (ya pasó)</span>}
                             </li>
                           ))}
                         </ul>

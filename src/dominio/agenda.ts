@@ -39,6 +39,8 @@ export interface EntradaDeAgenda {
 }
 
 export interface CanchaEnAgenda {
+  /** Identidad de la cancha: el nombre puede repetirse entre una eliminada y una nueva (HU-001b R4). */
+  id: string;
   nombre: string;
   eliminada: boolean;
   entradas: EntradaDeAgenda[];
@@ -139,6 +141,7 @@ export function agendaDelDia(datos: DatosDeAgenda & { jornada: Jornada }): Agend
       const visibles = eliminada ? suyas.filter((r) => r.inicioReal <= ahora) : suyas;
       if (visibles.length > 0) {
         enAgenda.push({
+          id: cancha.id,
           nombre: cancha.nombre,
           eliminada,
           entradas: visibles.map((r) => entradaDeReserva(r, ahora)).sort(porInicio),
@@ -152,7 +155,7 @@ export function agendaDelDia(datos: DatosDeAgenda & { jornada: Jornada }): Agend
       .filter((turno) => !suyas.some((r) => seSolapan(turno, r)))
       .map((turno) => entradaLibre(turno, ahora));
     const ocupadas = suyas.map((r) => entradaDeReserva(r, ahora));
-    enAgenda.push({ nombre: cancha.nombre, eliminada: false, entradas: [...libres, ...ocupadas].sort(porInicio) });
+    enAgenda.push({ id: cancha.id, nombre: cancha.nombre, eliminada: false, entradas: [...libres, ...ocupadas].sort(porInicio) });
   }
 
   return {

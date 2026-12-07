@@ -76,7 +76,7 @@ async function ContenidoDelDia({ params }: Props) {
               {!hayReservas && <Aviso>Sin reservas este día.</Aviso>}
               <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
                 {agenda.canchas.map((cancha) => (
-                  <Tarjeta key={cancha.nombre} className="space-y-3">
+                  <Tarjeta key={cancha.id} className="space-y-3">
                     <TituloSeccion>
                       {cancha.nombre}
                       {cancha.eliminada && <span className="ml-2 text-sm font-semibold normal-case text-cesped-700">(eliminada)</span>}
