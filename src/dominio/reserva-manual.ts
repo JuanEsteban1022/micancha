@@ -79,6 +79,6 @@ export function mensajeDeTurnoOcupado(ocupantes: readonly OcupanteDeTurno[]): st
 }
 
 /** "Reserva registrada: Cancha 2, viernes 11 de diciembre, 20:00" */
-export function mensajeDeRegistro(reserva: ReservaNueva): string {
+export function mensajeDeRegistro(reserva: Pick<ReservaNueva, "cancha" | "jornada" | "inicio">): string {
   return `Reserva registrada: ${reserva.cancha}, ${diaDeLaJornada(reserva.jornada)}, ${reserva.inicio}`;
 }

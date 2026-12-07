@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cargarAgenda } from "@/datos/agenda";
 import { prisma } from "@/datos/prisma";
-import { agendaDelDia, jornadaPedidaOHoy, sumarDias } from "@/dominio";
+import { agendaDelDia, jornadaPedidaOHoy, mensajeDeRegistro, sumarDias } from "@/dominio";
 import { etiquetaLarga } from "@/app/lib/fechas";
 import { exigirSesion } from "@/app/lib/sesion";
 import { Aviso, claseDeBoton, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
@@ -13,9 +13,10 @@ import { EntradaDelDia } from "../entrada";
 
 interface Props {
   params: Promise<{ dia: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default function AgendaDelDia({ params }: Props) {
+export default function AgendaDelDia({ params, searchParams }: Props) {
   return (
     <Suspense
       fallback={
@@ -27,14 +28,15 @@ export default function AgendaDelDia({ params }: Props) {
         </>
       }
     >
-      <ContenidoDelDia params={params} />
+      <ContenidoDelDia params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ContenidoDelDia({ params }: Props) {
+async function ContenidoDelDia({ params, searchParams }: Props) {
   const { slug } = await exigirSesion(); // sin sesión, a /ingresar; lee la cookie en cada visita
   const { dia } = await params;
+  const { registrada } = await searchParams;
   const ahora = new Date();
   const jornada = jornadaPedidaOHoy(dia, ahora); // fecha inválida → hoy (contrato)
 
@@ -42,6 +44,10 @@ async function ContenidoDelDia({ params }: Props) {
   if (!datos) return <Aviso tono="alerta">No se encontró tu complejo.</Aviso>;
   const agenda = agendaDelDia({ canchas: datos.canchas, reservas: datos.reservas, ahora, jornada });
   const hayReservas = agenda.canchas.some((c) => c.entradas.some((e) => e.estado === "ocupado"));
+  // HU-004 R10: tras registrar llega solo el id; el mensaje se arma con la reserva guardada.
+  const recienRegistrada = agenda.canchas
+    .flatMap((c) => c.entradas.map((e) => ({ cancha: c.nombre, entrada: e })))
+    .find(({ entrada }) => typeof registrada === "string" && entrada.reserva?.id === registrada);
 
   return (
     <>
@@ -50,6 +56,11 @@ async function ContenidoDelDia({ params }: Props) {
       </Encabezado>
       <Contenido>
         <div className="space-y-5">
+          {recienRegistrada && (
+            <div role="status" className="rounded-2xl bg-cesped-700 p-4 font-display text-lg font-bold text-white shadow-sm">
+              {mensajeDeRegistro({ cancha: recienRegistrada.cancha, jornada, inicio: recienRegistrada.entrada.inicio })}
+            </div>
+          )}
           <nav aria-label="Días" className="grid grid-cols-3 gap-2">
             <Link href={`/agenda/${sumarDias(jornada, -1)}`} className={claseDeBoton("secundario")}>
               ← Día anterior
@@ -83,7 +94,11 @@ async function ContenidoDelDia({ params }: Props) {
                     </TituloSeccion>
                     <ul className="space-y-2">
                       {cancha.entradas.map((entrada) => (
-                        <EntradaDelDia key={`${entrada.inicioReal.toISOString()}-${entrada.estado}`} entrada={entrada} />
+                        <EntradaDelDia
+                          key={`${entrada.inicioReal.toISOString()}-${entrada.estado}`}
+                          entrada={entrada}
+                          registrarEn={`/agenda/${jornada}/registrar?cancha=${cancha.id}&inicio=${entrada.inicio}`}
+                        />
                       ))}
                     </ul>
                   </Tarjeta>

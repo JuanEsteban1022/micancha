@@ -26,4 +26,14 @@ describe("formulario de reserva", () => {
   ])("el error \"%s\" se marca en el campo %s", (mensaje, campo) => {
     expect(campoDelError(mensaje)).toBe(campo);
   });
+
+  // HU-004 R2a: en la reserva manual los mensajes hablan del cliente.
+  it.each([
+    ["Escribe el nombre del cliente", "nombre"],
+    ["Escribe el apellido del cliente", "apellido"],
+    ["Confirma que el cliente autorizó el uso de sus datos", "autorizaDatos"],
+    ["Este horario ya está reservado por Camilo Rojas", undefined],
+  ])("reserva manual: el error \"%s\" se marca en el campo %s", (mensaje, campo) => {
+    expect(campoDelError(mensaje)).toBe(campo);
+  });
 });
