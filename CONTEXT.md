@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `test/e2e-playwright`: prueba E2E del flujo principal y de la doble reserva |
-| Última tarea cerrada | `feat/hu-005-cancelar-reserva` (cancelar una reserva; las 5 historias del MVP construidas) |
+| Tarea en curso | — |
+| Última tarea cerrada | `test/e2e-playwright` (E2E del flujo principal y de la doble reserva; arreglo de HU-002) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Prueba E2E con Playwright (cierre de la fase 5, ver `docs/guias/05-construccion-calidad.md`); después la fase 6 (despliegue) |
+| Siguiente paso | Revisión con IA de los PR en GitHub Actions (`chore/revision-ia`; el usuario ejecuta `/install-github-app` y crea el secreto `CLAUDE_CODE_OAUTH_TOKEN`); con eso se cierra la fase 5. Después, fase 6 (despliegue) |
 
 ---
 
@@ -51,7 +51,7 @@ Lo que apareció pero no es de la tarea actual.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - Diseño: el contenido de las páginas ocupa todo el ancho (cambio del usuario) y la cabecera mantiene `max-w-5xl`; en pantallas muy anchas no quedan alineados. Decidir si se igualan.
-- Prueba E2E de la agenda con sesión (fase 5: Playwright).
+- Ampliar la E2E: la agenda con sesión ya la recorre el flujo principal; faltan las pantallas pendientes de HU-004 y HU-005 (conservar lo escrito tras un error, alerta "ya empezó").
 - HU-002: sin `revalidatePath` en la acción del link, si el cliente usa "atrás" en el navegador tras reservar puede ver el turno como libre; al tocarlo verá "ya no está disponible" (la base impide la doble reserva). Probarlo en un navegador real (revisión de la E2E).
 - HU-001b: una reserva **en curso** (empezó y no ha terminado) impide eliminar su cancha, y HU-005 no deja cancelarla; el mensaje "Cancélalas primero" no sirve en ese caso. Hay que esperar a que termine. Revisar el mensaje (hallado en la revisión de la spec de HU-005).
 - Pruebas de pantalla de HU-005 con Playwright: botón "Cancelar" solo en reservas que no han empezado, sugerencias del motivo, conservar lo escrito tras un error y volver a la agenda con el mensaje (spec §7).
@@ -63,6 +63,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### test/e2e-playwright · E2E del flujo principal y de la doble reserva · 2026-12-07
+- Entregable: `npm run test:e2e` (Playwright) con dos pruebas: el flujo principal (el dueño configura una cancha, un cliente reserva desde el link, el dueño lo ve en la agenda, registra otra a mano y cancela la del cliente) y la doble reserva (dos clientes, el mismo turno: solo uno lo obtiene). Arreglo de HU-002 hallado por la E2E. 204 tests unitarios, 61 de integración y 2 E2E en verde. Revisada por el subagente revisor.
+- Decisiones: la E2E corre contra un servidor compilado propio (puerto 3100) con la base de pruebas, que vacía antes de empezar; usa el Edge instalado porque la descarga de Chromium se colgaba al descomprimir; la preparación es un script de Node (`scripts/preparar-e2e.mts`); se quitó `revalidatePath` de la acción del link; la protección compara bases (servidor, puerto y nombre), no textos.
+- Aprendí: la E2E encontró en la versión compilada un bug que ni los tests ni `npm run dev` mostraban (el cliente no veía la confirmación al reservar); las pruebas de pantalla tienen que correr contra el build.
+- Pendiente: revisión con IA en GitHub Actions (cierra la fase 5); probar el botón "atrás" tras reservar.
 
 ### feat/hu-005-cancelar-reserva · Cancelar una reserva (HU-005) · 2026-12-07
 - Entregable: botón "Cancelar" en las reservas de la agenda que no han empezado y pantalla `/agenda/AAAA-MM-DD/cancelar` con resumen, motivo y sugerencias; dominio `cancelacion.ts`; repositorio `cancelarReserva` (atómico) y `leerReservaParaCancelar`. 6 escenarios con su test; 197 tests unitarios y 61 de integración en verde. Probado por el usuario en el navegador. Revisada por el subagente revisor. Con esto, las 5 historias del MVP están construidas.
