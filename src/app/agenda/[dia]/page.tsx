@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cargarAgenda } from "@/datos/agenda";
 import { prisma } from "@/datos/prisma";
-import { agendaDelDia, jornadaPedidaOHoy, mensajeDeRegistro, sumarDias } from "@/dominio";
+import { agendaDelDia, avisoDeReservaRegistrada, jornadaPedidaOHoy, sumarDias } from "@/dominio";
 import { etiquetaLarga } from "@/app/lib/fechas";
 import { exigirSesion } from "@/app/lib/sesion";
 import { Aviso, claseDeBoton, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
@@ -44,10 +44,8 @@ async function ContenidoDelDia({ params, searchParams }: Props) {
   if (!datos) return <Aviso tono="alerta">No se encontró tu complejo.</Aviso>;
   const agenda = agendaDelDia({ canchas: datos.canchas, reservas: datos.reservas, ahora, jornada });
   const hayReservas = agenda.canchas.some((c) => c.entradas.some((e) => e.estado === "ocupado"));
-  // HU-004 R10: tras registrar llega solo el id; el mensaje se arma con la reserva guardada.
-  const recienRegistrada = agenda.canchas
-    .flatMap((c) => c.entradas.map((e) => ({ cancha: c.nombre, entrada: e })))
-    .find(({ entrada }) => typeof registrada === "string" && entrada.reserva?.id === registrada);
+  // HU-004 R10: tras registrar llega solo el id; el mensaje se arma con la reserva manual guardada.
+  const aviso = avisoDeReservaRegistrada(agenda, typeof registrada === "string" ? registrada : undefined);
 
   return (
     <>
@@ -56,9 +54,9 @@ async function ContenidoDelDia({ params, searchParams }: Props) {
       </Encabezado>
       <Contenido>
         <div className="space-y-5">
-          {recienRegistrada && (
+          {aviso && (
             <div role="status" className="rounded-2xl bg-cesped-700 p-4 font-display text-lg font-bold text-white shadow-sm">
-              {mensajeDeRegistro({ cancha: recienRegistrada.cancha, jornada, inicio: recienRegistrada.entrada.inicio })}
+              {aviso}
             </div>
           )}
           <nav aria-label="Días" className="grid grid-cols-3 gap-2">

@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 const reservas = await import("@/datos/reservas");
 const { exigirSesion } = await import("@/app/lib/sesion");
+const { redirect } = await import("next/navigation");
 const { accionRegistrarReserva } = await import("@/app/agenda/acciones");
 
 function formulario(campos: Record<string, string>) {
@@ -39,5 +40,32 @@ describe("la acción de la reserva manual exige sesión", () => {
 
     expect(exigirSesion).toHaveBeenCalledOnce();
     expect(reservas.guardarReservaManual).not.toHaveBeenCalled();
+  });
+
+  it("con sesión, el complejo y la cuenta salen de la sesión, no del formulario, y vuelve a la agenda con el id", async () => {
+    vi.mocked(exigirSesion).mockResolvedValueOnce({ cuentaId: "cuenta-de-la-sesion", slug: "complejo-de-la-sesion" });
+    vi.mocked(reservas.guardarReservaManual).mockResolvedValueOnce({ jornada: "2026-12-11", id: "r9" } as never);
+    const pedido = formulario({
+      slug: "otro-complejo",
+      cuentaId: "otra-cuenta",
+      cancha: "c2",
+      jornada: "2026-12-11",
+      inicio: "20:00",
+      nombre: "Andrés",
+      apellido: "Gómez",
+      celular: "3109876543",
+      autorizaDatos: "si",
+    });
+
+    await accionRegistrarReserva({}, pedido);
+
+    expect(reservas.guardarReservaManual).toHaveBeenCalledWith(
+      expect.anything(),
+      "complejo-de-la-sesion",
+      "cuenta-de-la-sesion",
+      expect.objectContaining({ canchaId: "c2", jornada: "2026-12-11", inicio: "20:00", autorizaDatos: true }),
+      expect.any(Date),
+    );
+    expect(redirect).toHaveBeenCalledWith("/agenda/2026-12-11?registrada=r9");
   });
 });

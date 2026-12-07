@@ -1,5 +1,5 @@
 // Reserva manual del dueño (HU-004). TypeScript puro.
-import { nombreCompleto, sumarDias } from "./agenda";
+import { esFechaReal, JORNADAS_DE_RESERVA_MANUAL, nombreCompleto, sumarDias, type AgendaDelDia } from "./agenda";
 import type { Hora, Jornada, ReservaExistente } from "./cancha";
 import type { Complejo } from "./complejo";
 import { ErrorDeDominio } from "./errores";
@@ -25,9 +25,6 @@ export interface ContextoManual {
   reservasActivas: readonly OcupanteDeTurno[];
 }
 
-/** R5: hasta 90 jornadas después de hoy. */
-export const JORNADAS_DE_RESERVA_MANUAL = 90;
-
 /** Valida una reserva manual contra las reglas de HU-004, en el orden de R11. */
 export function registrarReservaManual(complejo: Complejo, solicitud: SolicitudManual, contexto: ContextoManual): ReservaNueva {
   const cliente = validarDatosDelCliente(solicitud.cliente, {
@@ -38,6 +35,10 @@ export function registrarReservaManual(complejo: Complejo, solicitud: SolicitudM
     throw new ErrorDeDominio("Confirma que el cliente autorizó el uso de sus datos");
   }
   const cancha = complejo.canchaPorId(solicitud.canchaId); // R1a
+  if (!esFechaReal(solicitud.jornada)) {
+    // R4a: petición manipulada ("2027-02-30", "2026-12-10x"). Desde la pantalla no ocurre.
+    throw new ErrorDeDominio("Ese horario no está disponible");
+  }
 
   const hoy = jornadaDeHoy(contexto.ahora);
   if (solicitud.jornada > sumarDias(hoy, JORNADAS_DE_RESERVA_MANUAL)) {
@@ -81,4 +82,14 @@ export function mensajeDeTurnoOcupado(ocupantes: readonly OcupanteDeTurno[]): st
 /** "Reserva registrada: Cancha 2, viernes 11 de diciembre, 20:00" */
 export function mensajeDeRegistro(reserva: Pick<ReservaNueva, "cancha" | "jornada" | "inicio">): string {
   return `Reserva registrada: ${reserva.cancha}, ${diaDeLaJornada(reserva.jornada)}, ${reserva.inicio}`;
+}
+
+/** R10: "Reserva registrada: …" solo si `id` es una reserva manual de esta jornada; si no, nada. */
+export function avisoDeReservaRegistrada(agenda: AgendaDelDia, id: string | undefined): string | undefined {
+  if (!id) return undefined;
+  for (const cancha of agenda.canchas) {
+    const entrada = cancha.entradas.find((e) => e.reserva?.id === id && e.reserva.origen === "manual");
+    if (entrada) return mensajeDeRegistro({ cancha: cancha.nombre, jornada: agenda.jornada, inicio: entrada.inicio });
+  }
+  return undefined;
 }

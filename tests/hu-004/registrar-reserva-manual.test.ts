@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agendaDelDia,
+  avisoDeReservaRegistrada,
   Complejo,
   JORNADAS_DE_RESERVA_MANUAL,
   mensajeDeRegistro,
@@ -318,5 +319,44 @@ describe("HU-004 · reglas sin escenario", () => {
     ]);
     expect(hoy.canchas.find((c) => c.id === "c9")?.entradas.every((e) => !e.registrable)).toBe(true);
     expect(pasado.canchas.flatMap((c) => c.entradas).every((e) => !e.registrable)).toBe(true);
+  });
+
+  // Revisión de HU-004 (2026-12-07).
+  it.each(["2026-12-10x", "2027-02-30", "abc", ""])("R4a: una jornada que no es una fecha real (%s) no es un horario disponible", (jornada) => {
+    expect(rechazo(() => registrarReservaManual(complejo, solicitud({ jornada }), sinReservas))).toBe("Ese horario no está disponible");
+  });
+
+  it("R4 con R5: en la agenda, los turnos después del límite de 90 jornadas no son registrables", () => {
+    const canchas: CanchaDeAgenda[] = [{ id: "c1", nombre: "Cancha 1", apertura: "18:00", cierre: "20:00", duracionMinutos: 60, eliminadaEn: null }];
+    const ultimo = agendaDelDia({ canchas, reservas: [], ahora: SABADO_5_A_LAS_10, jornada: "2027-03-05" });
+    const despues = agendaDelDia({ canchas, reservas: [], ahora: SABADO_5_A_LAS_10, jornada: "2027-03-06" });
+
+    expect(ultimo.canchas[0].entradas.map((e) => e.registrable)).toEqual([true, true]);
+    expect(despues.canchas[0].entradas.map((e) => e.registrable)).toEqual([false, false]);
+  });
+
+  it("R10: el aviso de registro solo sale para una reserva manual de ese día", () => {
+    const canchas: CanchaDeAgenda[] = [{ id: "c2", nombre: "Cancha 2", apertura: "18:00", cierre: "22:00", duracionMinutos: 60, eliminadaEn: null }];
+    const reserva = (id: string, desde: string, origen: "link" | "manual"): ReservaDeAgenda => ({
+      id,
+      canchaId: "c2",
+      jornada: "2026-12-11",
+      inicioReal: enColombia(`2026-12-11T${desde}`),
+      finReal: new Date(enColombia(`2026-12-11T${desde}`).getTime() + 60 * 60 * 1000),
+      estado: "activa",
+      origen,
+      cliente: { nombre: "Andrés", apellido: "Gómez", celular: "3109876543", equipo: null },
+    });
+    const agenda = agendaDelDia({
+      canchas,
+      reservas: [reserva("manual-1", "20:00", "manual"), reserva("link-1", "19:00", "link")],
+      ahora: SABADO_5_A_LAS_10,
+      jornada: "2026-12-11",
+    });
+
+    expect(avisoDeReservaRegistrada(agenda, "manual-1")).toBe("Reserva registrada: Cancha 2, viernes 11 de diciembre, 20:00");
+    expect(avisoDeReservaRegistrada(agenda, "link-1")).toBeUndefined();
+    expect(avisoDeReservaRegistrada(agenda, "no-existe")).toBeUndefined();
+    expect(avisoDeReservaRegistrada(agenda, undefined)).toBeUndefined();
   });
 });
