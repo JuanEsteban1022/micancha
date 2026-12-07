@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
-| Tarea en curso | `docs/spec-hu-004`: escribir la spec de HU-004 (reserva manual) |
-| Última tarea cerrada | `feat/hu-003-agenda` (agenda del día y de la semana) |
+| Tarea en curso | — |
+| Última tarea cerrada | `docs/spec-hu-004` (spec de HU-004, sin preguntas abiertas) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Spec de HU-004 (registrar a mano una reserva) y luego construirla; después HU-005 |
+| Siguiente paso | Crear `feat/hu-004-reserva-manual` y construir HU-004 con TDD desde `specs/HU-004/spec.md`; después HU-005 |
 
 ---
 
@@ -51,6 +51,7 @@ Lo que apareció pero no es de la tarea actual.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
 - Prueba E2E de la agenda con sesión (fase 5: Playwright).
+- Pruebas de pantalla de HU-004 con Playwright: volver a la agenda con el mensaje, conservar lo escrito tras un error y el botón "Registrar" solo en turnos válidos (spec §7).
 - En Windows, los procesos de Node de `npm run dev` quedan huérfanos al detener la tarea; un servidor encendido muchas horas termina fallando (`0xC0000142`). Reiniciarlo a mano con `taskkill //PID <pid> //F`.
 - **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
 - Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
@@ -58,6 +59,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/spec-hu-004 · Spec de HU-004 (reserva manual) · 2026-12-07
+- Entregable: `specs/HU-004/spec.md` (10 escenarios idénticos a la historia, todos con hora y horario; reglas R1–R11 con R1a, R2a, R4a, R6a, R7a, R7b y R10a; sección 7 separada entre servidor y E2E; sin preguntas abiertas). Revisada por el subagente revisor.
+- Decisiones: el dueño registra tocando un turno libre que no ha empezado; límite de 90 jornadas desde hoy; "ya está reservado por {nombre completo}" (varias reservas: la primera; ilegible: sin nombre); después vuelve a la agenda del día; errores que hablan del cliente; mismo orden de validación que el link.
+- Aprendí: un escenario con "si gana…" no se automatiza tal cual: se prueba con dos casos que fijan el ganador; los escenarios de rechazo deben dar datos válidos en todo salvo en el campo probado.
+- Pendiente: pruebas de pantalla con Playwright; el dominio debe recibir la cancha por id.
 
 ### feat/hu-003-agenda · Agenda del dueño (HU-003) · 2026-12-07
 - Entregable: `/agenda` (semana con navegación sin límite hacia atrás) y `/agenda/AAAA-MM-DD` (día con turnos libres y ocupados, nombre completo, equipo, origen, botones Llamar y WhatsApp, día anterior y siguiente); menú del dueño; dominio `agenda.ts` y repositorio `cargarAgenda`. 9 escenarios con su test más 18 de reglas; 125 tests unitarios y 44 de integración en verde. Probado por el usuario en el navegador.
