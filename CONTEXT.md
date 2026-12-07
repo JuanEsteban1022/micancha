@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `docs/spec-hu-003` (spec de HU-003, sin preguntas abiertas) |
+| Última tarea cerrada | `feat/hu-003-agenda` (agenda del día y de la semana) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Crear `feat/hu-003-agenda` y construir HU-003 con TDD desde `specs/HU-003/spec.md`; luego HU-004 y HU-005 |
+| Siguiente paso | Spec de HU-004 (registrar a mano una reserva) y luego construirla; después HU-005 |
 
 ---
 
@@ -50,12 +50,20 @@ Lo que apareció pero no es de la tarea actual.
 - Sesiones: limpiar de la base las sesiones vencidas o cerradas; riesgo aceptado por la spec (R5): 5 fallos cada 15 min mantienen bloqueado al dueño (el script de cuenta lo desbloquea); limitar intentos por IP al desplegar.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
 - Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
+- Prueba E2E de la agenda con sesión (fase 5: Playwright).
+- En Windows, los procesos de Node de `npm run dev` quedan huérfanos al detener la tarea; un servidor encendido muchas horas termina fallando (`0xC0000142`). Reiniciarlo a mano con `taskkill //PID <pid> //F`.
 - **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
 - Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/hu-003-agenda · Agenda del dueño (HU-003) · 2026-12-07
+- Entregable: `/agenda` (semana con navegación sin límite hacia atrás) y `/agenda/AAAA-MM-DD` (día con turnos libres y ocupados, nombre completo, equipo, origen, botones Llamar y WhatsApp, día anterior y siguiente); menú del dueño; dominio `agenda.ts` y repositorio `cargarAgenda`. 9 escenarios con su test más 18 de reglas; 125 tests unitarios y 44 de integración en verde. Probado por el usuario en el navegador.
+- Decisiones: las reglas de la agenda van en el dominio y la base solo entrega datos; la agenda carga también las canchas eliminadas, identificadas por id; menú Agenda · Configuración · Cerrar sesión; `exigirSesion()` avisa a Next con `io()` antes de leer la hora.
+- Aprendí: Next 16 valida en desarrollo cosas que la compilación no detecta (leer la hora antes de `io()`): hay que probar también con `npm run dev`; un servidor de desarrollo encendido horas en Windows termina fallando con errores que no son del código.
+- Pendiente: E2E de la agenda con sesión; procesos de Node huérfanos en Windows.
 
 ### docs/spec-hu-003 · Spec de HU-003 (agenda del dueño) · 2026-12-07
 - Entregable: `specs/HU-003/spec.md` (9 escenarios idénticos a la historia, reglas R1–R8 con R3a–R3c, R5a, R6a, R6b, R7a, R7b; sección 7 con las reglas que se prueban sin Gherkin; sin preguntas abiertas).

@@ -5,7 +5,7 @@ import { cargarComplejo } from "@/datos/complejos";
 import { prisma } from "@/datos/prisma";
 import { Aviso, Contenido, Encabezado, Tarjeta, TituloSeccion } from "@/app/ui/componentes";
 import { exigirSesion } from "@/app/lib/sesion";
-import { accionCerrarSesion } from "@/app/ingresar/acciones";
+import { NavDueno } from "@/app/ui/nav-dueno";
 import { CopiarLink, FormularioNuevaCancha, TarjetaDeCancha } from "./formularios";
 
 // Configuración de canchas (HU-001b). Parte privada: exige la sesión del dueño (HU-001a R6).
@@ -51,11 +51,7 @@ async function ContenidoDeConfiguracion() {
   return (
     <>
       <Encabezado antetitulo="Configuración" titulo={cargado.complejo.nombre} volverA="/">
-        <form action={accionCerrarSesion} className="mt-4">
-          <button type="submit" className="rounded-lg border border-white/40 px-3 py-2 text-sm font-semibold text-white hover:bg-white/10">
-            Cerrar sesión
-          </button>
-        </form>
+        <NavDueno actual="configuracion" />
       </Encabezado>
       <Contenido>
         {/* Pantallas anchas: a la izquierda el link y las canchas; a la derecha el formulario, siempre visible. */}
