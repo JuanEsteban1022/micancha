@@ -9,9 +9,9 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Producto | MiCancha |
 | Fase | 5 · Construcción y calidad |
 | Tarea en curso | — |
-| Última tarea cerrada | `feat/hu-001b-pantallas` (configuración de canchas y link público conectados a la base) |
+| Última tarea cerrada | `docs/spec-hu-002` (spec de HU-002, sin preguntas abiertas) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Escribir la spec de HU-002 (reservar desde el link) y construirla con TDD |
+| Siguiente paso | Crear `feat/hu-002-reservar` y construir HU-002 con TDD desde `specs/HU-002/spec.md` (incluye el selector de horas en la configuración) |
 
 ---
 
@@ -50,11 +50,19 @@ Lo que apareció pero no es de la tarea actual.
 - El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.
 - Ruta inexistente del link público devuelve HTTP 200 con la página de no encontrado (streaming de Next 16).
 - El link se arma desde el nombre del complejo y la ruta busca por `slug`: usar `slug` en HU-001a; reservar `configuracion` como slug; URL pública por variable de entorno al desplegar.
-- Ocultar los turnos ya pasados en el link público (regla de HU-002).
+- Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
+- Configuración de canchas: cambiar los campos de texto de apertura y cierre por un **selector de horas** (00:00 a 23:30, cada 30 min) para evitar errores. Hacerlo con HU-002.
+- Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### docs/spec-hu-002 · Spec de HU-002 (reservar desde el link) · 2026-12-07
+- Entregable: `specs/HU-002/spec.md` (6 secciones, 9 escenarios copiados de la historia, 7 errores con mensaje exacto, sin preguntas abiertas); notas de la historia HU-002 y regla R2a en la spec de HU-001b.
+- Decisiones: los turnos reservados se muestran como "Ocupado" (no se ocultan), lo que resuelve la contradicción con HU-001b; se ocultan los turnos de hoy que ya pasaron; el celular se normaliza; el cliente toca el turno, no escribe la hora (y la configuración usará un selector de horas); responsable de los datos: el dueño del complejo (MiCancha es encargado); al confirmar, resumen y botón "Ver otros horarios".
+- Aprendí: escribir la spec destapó una contradicción entre dos historias (ocultar o mostrar los ocupados) y 7 reglas que la historia no tenía; resolverlo antes del código es mucho más barato que después.
+- Pendiente: el texto definitivo del aviso de privacidad necesita revisión legal antes del piloto.
 
 ### feat/hu-001b-pantallas · Pantallas de configuración y link público · 2026-12-07
 - Entregable: `/configuracion` (canchas: agregar, editar, eliminar; link con botón Copiar) y link público `/canchas-el-potrero` (turnos libres de hoy y los 6 días siguientes); `Complejo.reconstruir`; repositorio `src/datos/complejos.ts`; `npm run db:sembrar`. 42 tests unitarios y 23 de integración en verde. Probado por el usuario en el navegador.
