@@ -1,16 +1,16 @@
 // Componentes visuales compartidos de MiCancha (estilo "cancha deportiva").
 // Solo presentación: no conocen la base ni las reglas del negocio.
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BotonVolver } from "./boton-volver";
 
-export function IconoBalon({ className = "h-6 w-6" }: { className?: string }) {
+/** Escudo del logo de MiCancha en una pastilla blanca, para que se lea sobre el verde de la cabecera. */
+export function Escudo() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z" fill="currentColor" />
-      <path d="M12 7.2V2.6M15.4 9.7l4.4-1.4M14.1 13.7l2.7 3.8M9.9 13.7l-2.7 3.8M8.6 9.7L4.2 8.3" />
-    </svg>
+    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white shadow-sm">
+      <Image src="/marca/escudo.png" alt="" width={24} height={22} />
+    </span>
   );
 }
 
@@ -31,8 +31,8 @@ export function Encabezado({
       <div className="mx-auto w-full max-w-5xl px-4 pb-6 pt-4 sm:px-6">
         <div className="mb-3 flex h-10 items-center justify-between">
           {volverA ? <BotonVolver alternativa={volverA} /> : <span />}
-          <Link href="/" className="flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white">
-            <IconoBalon className="h-5 w-5 text-amarillo-400" />
+          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-white/80 hover:text-white">
+            <Escudo />
             MiCancha
           </Link>
         </div>

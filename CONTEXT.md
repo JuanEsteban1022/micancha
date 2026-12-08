@@ -8,7 +8,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | — |
+| Tarea en curso | `feat/logo-y-fondo` (logo, escudo en la cabecera y fondo del inicio). En pausa: `chore/despliegue-vercel` (tarea 3, plan aprobado) |
 | Última tarea cerrada | `docs/adr-despliegue` (ADR-0002: Vercel Hobby durante el piloto sin cobro) |
 | Fecha | 2026-12-08 |
 | Siguiente paso | Fase 6, tarea 3: conectar el repo a Vercel según ADR-0002 (región `cle1`, junto a Neon `us-east-2`) |
@@ -56,7 +56,9 @@ Lo que apareció pero no es de la tarea actual.
 - El link se arma desde el nombre del complejo y la ruta busca por `slug`: reservar `configuracion` e `ingresar` como slugs; URL pública por variable de entorno al desplegar.
 - Sesiones: limpiar de la base las sesiones vencidas o cerradas; riesgo aceptado por la spec (R5): 5 fallos cada 15 min mantienen bloqueado al dueño (el script de cuenta lo desbloquea); limitar intentos por IP al desplegar.
 - Ocultar los turnos ya pasados en el link público (regla de HU-002, R8a).
-- Diseño: no hay logo real (se usa un ícono de balón); falta probar en celulares reales.
+- Diseño: falta probar en celulares reales.
+- Diseño: usar el escudo de `public/marca/escudo.png` como favicon (hoy sigue el de Next).
+- Diseño: decidir si la paleta (verde césped y amarillo) se acerca a los colores del logo (azul marino y verde azulado).
 - Diseño: el contenido de las páginas ocupa todo el ancho (cambio del usuario) y la cabecera mantiene `max-w-5xl`; en pantallas muy anchas no quedan alineados. Decidir si se igualan.
 - Ampliar la E2E: la agenda con sesión ya la recorre el flujo principal; faltan las pantallas pendientes de HU-004 y HU-005 (conservar lo escrito tras un error, alerta "ya empezó").
 - HU-002: sin `revalidatePath` en la acción del link, si el cliente usa "atrás" en el navegador tras reservar puede ver el turno como libre; al tocarlo verá "ya no está disponible" (la base impide la doble reserva). Probarlo en un navegador real (revisión de la E2E).
