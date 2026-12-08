@@ -27,6 +27,8 @@ jobs:
       # ni DIRECT_URL (la base principal): el build no las necesita, y si DATABASE_URL fuera la de pruebas, la
       # guarda de scripts/preparar-e2e.mts la tomaría por la principal y detendría la E2E.
       DATABASE_URL_PRUEBAS: ${{ secrets.DATABASE_URL_PRUEBAS }}
+      # Solo el servidor de la base principal (sin credenciales): con él, la E2E se niega a vaciarla.
+      NEON_SERVIDOR_PRINCIPAL: ${{ secrets.NEON_SERVIDOR_PRINCIPAL }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
