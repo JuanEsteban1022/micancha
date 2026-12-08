@@ -60,8 +60,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Instalar Chromium para la E2E
-        run: npx playwright install --with-deps chromium
+      - name: Comprobar Microsoft Edge para la E2E
+        # La imagen ubuntu-24.04 de GitHub ya trae Edge: no se descarga ningún navegador.
+        run: microsoft-edge --version
 
       - name: E2E
         run: npm run test:e2e
