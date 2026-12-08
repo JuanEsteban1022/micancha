@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { esLaMismaBase } from "@/datos/misma-base";
+import { esLaMismaBase, motivoParaNoVaciar } from "@/datos/misma-base";
 
 // La E2E vacía DATABASE_URL_PRUEBAS: antes comprueba que no sea la base principal escrita de otra forma.
 // Direcciones inventadas: no son las de este proyecto.
@@ -35,5 +35,41 @@ describe("esLaMismaBase", () => {
     expect(esLaMismaBase("no es una url", DIRECTA)).toBe(true);
     expect(esLaMismaBase(DIRECTA, undefined)).toBe(false);
     expect(esLaMismaBase(undefined, DIRECTA)).toBe(true);
+  });
+});
+
+describe("motivoParaNoVaciar (guarda de la E2E)", () => {
+  const base = { pruebas: PRUEBAS, principal: undefined, directa: undefined, servidorPrincipal: undefined, enCI: false };
+  const SERVIDOR_PRINCIPAL = "ep-ejemplo-123.us-east-2.aws.neon.tech";
+
+  it("sin DATABASE_URL_PRUEBAS no se vacía nada", () => {
+    expect(motivoParaNoVaciar({ ...base, pruebas: undefined })).toMatch(/Falta DATABASE_URL_PRUEBAS/);
+  });
+
+  it("en local, si la de pruebas es la principal (con o sin pooler), no se vacía", () => {
+    expect(motivoParaNoVaciar({ ...base, pruebas: POOLER, directa: DIRECTA })).toMatch(/base principal/);
+    expect(motivoParaNoVaciar({ ...base, pruebas: DIRECTA, principal: POOLER })).toMatch(/base principal/);
+  });
+
+  it("en local, con bases distintas, se puede vaciar", () => {
+    expect(motivoParaNoVaciar({ ...base, principal: POOLER, directa: DIRECTA })).toBeNull();
+  });
+
+  it("en CI es obligatorio NEON_SERVIDOR_PRINCIPAL", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true })).toMatch(/NEON_SERVIDOR_PRINCIPAL/);
+  });
+
+  it("en CI, si la de pruebas está en el servidor principal (con o sin pooler), no se vacía", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, pruebas: DIRECTA, servidorPrincipal: SERVIDOR_PRINCIPAL })).toMatch(/base principal/);
+    expect(motivoParaNoVaciar({ ...base, enCI: true, pruebas: POOLER, servidorPrincipal: SERVIDOR_PRINCIPAL })).toMatch(/base principal/);
+    expect(motivoParaNoVaciar({ ...base, enCI: true, pruebas: DIRECTA, servidorPrincipal: "EP-EJEMPLO-123-pooler.us-east-2.aws.neon.tech" })).toMatch(/base principal/);
+  });
+
+  it("en CI, con la de pruebas en otro servidor, se puede vaciar", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: SERVIDOR_PRINCIPAL })).toBeNull();
+  });
+
+  it("si la de pruebas no se puede leer, no se vacía", () => {
+    expect(motivoParaNoVaciar({ ...base, pruebas: "no es una url", enCI: true, servidorPrincipal: SERVIDOR_PRINCIPAL })).toMatch(/base principal/);
   });
 });
