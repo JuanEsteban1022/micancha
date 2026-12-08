@@ -72,4 +72,29 @@ describe("motivoParaNoVaciar (guarda de la E2E)", () => {
   it("si la de pruebas no se puede leer, no se vacía", () => {
     expect(motivoParaNoVaciar({ ...base, pruebas: "no es una url", enCI: true, servidorPrincipal: SERVIDOR_PRINCIPAL })).toMatch(/base principal/);
   });
+
+  // Revisión de IA del PR #23: con un formato inválido la protección no debe desactivarse en silencio.
+  it.each([
+    "ep-ejemplo-123.us-east-2.aws.neon.tech:5432",
+    "postgresql://ep-ejemplo-123.us-east-2.aws.neon.tech",
+    "ep-ejemplo-123.us-east-2.aws.neon.tech/neondb",
+    "usuario@ep-ejemplo-123.us-east-2.aws.neon.tech",
+    "\"ep-ejemplo-123.us-east-2.aws.neon.tech\"",
+    "ep ejemplo 123",
+  ])("un servidor principal con formato inválido (%s) frena la E2E", (servidorPrincipal) => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal })).toMatch(/NEON_SERVIDOR_PRINCIPAL.*formato/);
+  });
+
+  it("un servidor principal válido con espacios alrededor se acepta", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: `  ${SERVIDOR_PRINCIPAL}  ` })).toBeNull();
+  });
+
+  it("un servidor principal de solo espacios cuenta como que falta (en CI frena)", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: "   " })).toMatch(/En CI falta NEON_SERVIDOR_PRINCIPAL/);
+  });
+
+  it("un servidor principal válido en mayúsculas o con -pooler se acepta si no es el de pruebas", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: "EP-EJEMPLO-123.US-EAST-2.AWS.NEON.TECH" })).toBeNull();
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: "ep-ejemplo-123-pooler.us-east-2.aws.neon.tech" })).toBeNull();
+  });
 });
