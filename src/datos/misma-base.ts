@@ -47,10 +47,10 @@ export interface ConexionesDeLaE2E {
   enCI: boolean;
 }
 
-/** Por qué NO se debe vaciar la base de pruebas, o null si es seguro. */
 /** Solo un nombre de servidor: letras, números, guiones y puntos (sin protocolo, usuario, puerto ni base). */
 const SERVIDOR = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
+/** Por qué NO se debe vaciar la base de pruebas, o null si es seguro. */
 export function motivoParaNoVaciar(conexiones: ConexionesDeLaE2E): string | null {
   const { pruebas, principal, directa, enCI } = conexiones;
   const servidorPrincipal = conexiones.servidorPrincipal?.trim() || undefined;

@@ -88,4 +88,13 @@ describe("motivoParaNoVaciar (guarda de la E2E)", () => {
   it("un servidor principal válido con espacios alrededor se acepta", () => {
     expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: `  ${SERVIDOR_PRINCIPAL}  ` })).toBeNull();
   });
+
+  it("un servidor principal de solo espacios cuenta como que falta (en CI frena)", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: "   " })).toMatch(/En CI falta NEON_SERVIDOR_PRINCIPAL/);
+  });
+
+  it("un servidor principal válido en mayúsculas o con -pooler se acepta si no es el de pruebas", () => {
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: "EP-EJEMPLO-123.US-EAST-2.AWS.NEON.TECH" })).toBeNull();
+    expect(motivoParaNoVaciar({ ...base, enCI: true, servidorPrincipal: "ep-ejemplo-123-pooler.us-east-2.aws.neon.tech" })).toBeNull();
+  });
 });
