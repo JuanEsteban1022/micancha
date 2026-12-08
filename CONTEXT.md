@@ -44,7 +44,9 @@ Lo que apareció pero no es de la tarea actual.
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Antes del primer cobro: pasar de Vercel Hobby a Pro o a un contenedor (condición de salida de ADR-0002).
 - Confirmar en el panel de Neon que la rama principal está en `us-east-2` y usar `cle1` en Vercel (ADR-0002). Hacerlo antes de la tarea 3.
-- Avisar en la plantilla de PR (casilla o check) cuando cambie `prisma/migrations/`: la migración se aplica a mano a la principal antes de fusionar (ADR-0002).
+- Avisar en la plantilla de PR (casilla o check) cuando cambie `prisma/migrations/`: la migración se aplica a mano a la principal antes de fusionar (ADR-0002). Hacerlo antes de la próxima migración.
+- Escribir el procedimiento para deshacer una migración ya aplicada a la principal (SQL de reversa, fila de `_prisma_migrations`, sin tocar las restricciones "NO BORRAR") antes de la primera migración en producción (ADR-0002).
+- Variable con la URL pública: el link que se comparte con los clientes debe salir de una variable de entorno en Vercel (ADR-0002).
 - La rama `pruebas` de Neon se borró entre el 2026-12-08 00:27 y las 14:10 sin causa conocida (el usuario no hizo cambios). Se recreó sin vencimiento. Si vuelve a pasar, revisar en Neon el registro de actividad del proyecto antes de recrearla.
 - La base principal es a la vez la de desarrollo local y la de producción (`npm run dev` y `db:sembrar` escriben en ella). Decidir antes del piloto si se separa con una rama de Neon para desarrollo (ADR-0002).
 - El repositorio es **público** desde 2026-12-08 (así se aplica el ruleset `proteger-main`: PR obligatorio y checks `Lint, pruebas, build y E2E` y `revisar`). Se revisó el historial: sin credenciales ni `.env`. Lo que se suba desde ahora es visible: nunca datos reales de clientes ni credenciales.

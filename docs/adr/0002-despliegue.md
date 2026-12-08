@@ -24,8 +24,9 @@
   - El build de Vercel no ejecuta `prisma migrate deploy`. Solo corre `prisma generate` (en `postinstall`), que no se conecta a ninguna base.
   - Antes de fusionar un PR que trae una migración, la persona responsable la aplica a la base principal con `npx prisma migrate deploy` (usa `prisma.config.ts` y `DIRECT_URL`) y comprueba el resultado con `npm run db:estado`.
   - Se aplica **solo cuando el PR está aprobado, con el CI en verde y sin más cambios pendientes**, y se fusiona enseguida. Si después de aplicarla el PR cambia la migración o se cierra, primero se deshacen sus cambios en la base principal (Prisma no genera migraciones de reversa) y solo entonces se aplica otra; si no, la base queda con una migración que `main` no tiene.
+  - Deshacer una migración es destructivo sobre datos reales: SQL de reversa escrito a mano, quitar su fila de `_prisma_migrations` y **nunca** tocar las restricciones "NO BORRAR". Lo ejecuta una persona; un agente solo con consentimiento explícito. Los pasos concretos se escriben antes de la primera migración en producción (pendiente de `CONTEXT.md`).
   - Por eso la migración debe ser **compatible con el código que ya está en producción**: durante unos minutos, la versión anterior de la app corre con el esquema nuevo.
-- **Variables de entorno en Vercel (producción):** por ahora solo `DATABASE_URL` (Neon con pooler). Cuando se implemente el link público con la URL de producción, se añadirá la variable con esa URL (pendiente de `CONTEXT.md`).
+- **Variables de entorno en Vercel (producción):** por ahora solo `DATABASE_URL` (Neon con pooler). Cuando se implemente el link público con la URL de producción, se añadirá la variable con esa URL (pendiente "Variable con la URL pública" de `CONTEXT.md`).
   - `DIRECT_URL` no se configura en Vercel porque las migraciones no corren allí.
   - `DATABASE_URL_PRUEBAS` y `NEON_SERVIDOR_PRINCIPAL` tampoco: son solo del CI.
   - Los valores se cargan en el panel de Vercel; nunca en el repositorio.
