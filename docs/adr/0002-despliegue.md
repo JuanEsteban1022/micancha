@@ -23,12 +23,14 @@
 - **Migraciones a mano, no en el build:**
   - El build de Vercel no ejecuta `prisma migrate deploy`. Solo corre `prisma generate` (en `postinstall`), que no se conecta a ninguna base.
   - Antes de fusionar un PR que trae una migración, la persona responsable la aplica a la base principal con `npx prisma migrate deploy` (usa `prisma.config.ts` y `DIRECT_URL`) y comprueba el resultado con `npm run db:estado`.
+  - Se aplica **solo cuando el PR está aprobado, con el CI en verde y sin más cambios pendientes**, y se fusiona enseguida. Si después de aplicarla el PR cambia la migración o se cierra, primero se deshacen sus cambios en la base principal (Prisma no genera migraciones de reversa) y solo entonces se aplica otra; si no, la base queda con una migración que `main` no tiene.
+  - Deshacer una migración es destructivo sobre datos reales: SQL de reversa escrito a mano, quitar su fila de `_prisma_migrations` y **nunca** tocar las restricciones "NO BORRAR". Lo ejecuta una persona; un agente solo con consentimiento explícito. Los pasos concretos se escriben antes de la primera migración en producción (pendiente de `CONTEXT.md`).
   - Por eso la migración debe ser **compatible con el código que ya está en producción**: durante unos minutos, la versión anterior de la app corre con el esquema nuevo.
-- **Variables de entorno en Vercel (producción):** solo `DATABASE_URL` (Neon con pooler).
+- **Variables de entorno en Vercel (producción):** por ahora solo `DATABASE_URL` (Neon con pooler). Cuando se implemente el link público con la URL de producción, se añadirá la variable con esa URL (pendiente "Variable con la URL pública" de `CONTEXT.md`).
   - `DIRECT_URL` no se configura en Vercel porque las migraciones no corren allí.
   - `DATABASE_URL_PRUEBAS` y `NEON_SERVIDOR_PRINCIPAL` tampoco: son solo del CI.
   - Los valores se cargan en el panel de Vercel; nunca en el repositorio.
-- **Región:** las funciones de Vercel van en la misma región que la base principal de Neon, para no sumar latencia en cada consulta. La región de Neon está por confirmar (ver Consecuencias).
+- **Región:** las funciones de Vercel van en la misma región que la base principal de Neon, para no sumar latencia en cada consulta. La base principal de Neon está en **`us-east-2`** (AWS Ohio, confirmado en el panel el 2026-12-08), así que en Vercel se usa **`cle1`** (Cleveland).
 - **Dominio:** se usa la URL `*.vercel.app` que asigna Vercel hasta tener un dominio propio.
 - **Condición de salida:** el día en que el complejo **pague** por el servicio (o se sume un segundo complejo que pague), antes del primer cobro se pasa a **Vercel Pro** o a un contenedor en otro proveedor. Esa decisión se registra en un ADR nuevo que reemplaza a este.
 
@@ -50,5 +52,4 @@
   - **Sin vistas previas**, un cambio visual solo se ve en local (`npm run dev`) o ya en producción.
   - **Migraciones a mano:** si alguien fusiona un PR con migración sin aplicarla antes, la app en producción falla al consultar las columnas nuevas. Hay que revisarlo en cada PR que toque `prisma/migrations/`.
   - **La base principal es a la vez la de desarrollo local y la de producción.** `npm run dev` y la app desplegada escriben en la misma base, y los datos de ejemplo de `npm run db:sembrar` quedan visibles en producción. Hay que decidir antes del piloto si se separan (por ejemplo, una rama de Neon para desarrollo).
-  - **Región de Neon por confirmar:** hay que revisarla en el panel de Neon y fijar la misma región en Vercel al configurar el proyecto.
   - El link que se comparte con los clientes será una URL `*.vercel.app` hasta que haya dominio propio, y debe salir de una variable de entorno (pendiente de `CONTEXT.md`).
