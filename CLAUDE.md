@@ -13,7 +13,8 @@
 - Instalar: `npm install`
 - Pruebas: `npm test` (Vitest, una vez) · `npm run test:watch` (modo observación). Tests en `src/**/*.test.ts` y `tests/**/*.test.ts`; zona horaria fija America/Bogota (`vitest.config.mts`).
 - Guardarraíl de arquitectura: `tests/arquitectura/limites-del-dominio.test.ts` falla si `src/dominio` puede importar Next, React, Prisma o `app`. No lo cambies para que pase.
-- E2E: `npm run test:e2e` (Playwright, en `e2e/`). Compila la app y la levanta en el puerto 3100 contra `DATABASE_URL_PRUEBAS`, que **vacía** antes de empezar (`scripts/preparar-e2e.mts`). Necesita el **puerto 3100 libre** y **Microsoft Edge** instalado (`channel: "msedge"`; en Linux/CI cambiarlo a Chromium con `npx playwright install chromium`). Se niega a correr si `DATABASE_URL_PRUEBAS` es la base principal, aunque esté escrita de otra forma. No la corras a la vez que `npm run test:integracion`: comparten la base de pruebas.
+- E2E: `npm run test:e2e` (Playwright, en `e2e/`). Compila la app y la levanta en el puerto 3100 contra `DATABASE_URL_PRUEBAS`, que **vacía** antes de empezar (`scripts/preparar-e2e.mts`). Necesita el **puerto 3100 libre**. Usa **Microsoft Edge** instalado (`channel: "msedge"`), en local y en CI (la imagen `ubuntu-24.04` ya lo trae); en CI (`CI=true`) reutiliza el build del pipeline. Se niega a correr si `DATABASE_URL_PRUEBAS` es la base principal, aunque esté escrita de otra forma. No la corras a la vez que `npm run test:integracion`: comparten la base de pruebas.
+- CI: `.github/workflows/ci.yml` corre lint, tipos, `npm test`, build y `npm run test:e2e` en cada PR y en cada push a `main` (Ubuntu 24.04 y Edge; necesita el secreto `DATABASE_URL_PRUEBAS` en GitHub). Las ejecuciones se encolan porque la E2E vacía la base de pruebas.
 - Lint: `npm run lint`
 - Compilar: `npm run build`
 - Levantar en local: `npm run dev`

@@ -1,0 +1,76 @@
+# CI de MiCancha (fase 6): en cada PR y en cada push a main corre lint, tipos, pruebas unitarias, build y E2E
+# con los comandos de CLAUDE.md. Si algo falla, el PR no debe fusionarse (ruleset de main).
+# Las actions van fijadas por SHA de commit (la etiqueta indica la versión).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Lint, pruebas, build y E2E
+    # Versión fija: ubuntu-latest ya es 26.04, que Playwright 1.57 no soporta (y así el CI no cambia solo).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # La E2E vacía la base de PRUEBAS: dos ejecuciones a la vez se pisarían. Se encolan (no se cancelan).
+    concurrency:
+      group: base-de-pruebas
+      cancel-in-progress: false
+    env:
+      TZ: America/Bogota
+      # Base de PRUEBAS de Neon (rama `pruebas`): solo la usa la E2E, que la vacía. No se define DATABASE_URL
+      # ni DIRECT_URL (la base principal): el build no las necesita, y si DATABASE_URL fuera la de pruebas, la
+      # guarda de scripts/preparar-e2e.mts la tomaría por la principal y detendría la E2E.
+      DATABASE_URL_PRUEBAS: ${{ secrets.DATABASE_URL_PRUEBAS }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Comprobar que existe el secreto de la base de pruebas
+        run: |
+          if [ -z "$DATABASE_URL_PRUEBAS" ]; then
+            echo "::error::Falta el secreto DATABASE_URL_PRUEBAS (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Instalar dependencias
+        run: npm ci # también genera el cliente de Prisma (postinstall)
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        # Next genera tipos como LayoutProps en .next/types; en un checkout limpio hay que generarlos antes.
+        run: npx next typegen && npx tsc --noEmit
+
+      - name: Pruebas unitarias
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Comprobar Microsoft Edge para la E2E
+        # La imagen ubuntu-24.04 de GitHub ya trae Edge: no se descarga ningún navegador.
+        run: microsoft-edge --version
+
+      - name: E2E
+        run: npm run test:e2e
+
+      - name: Guardar el reporte de la E2E si falla
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultados-e2e
+          path: test-results/
+          retention-days: 7
