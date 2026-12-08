@@ -11,7 +11,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Tarea en curso | — |
 | Última tarea cerrada | `docs/adr-despliegue` (ADR-0002: Vercel Hobby durante el piloto sin cobro) |
 | Fecha | 2026-12-08 |
-| Siguiente paso | Fase 6, tarea 3: confirmar la región de la rama principal en Neon y conectar el repo a Vercel según ADR-0002 |
+| Siguiente paso | Fase 6, tarea 3: conectar el repo a Vercel según ADR-0002 (región `cle1`, junto a Neon `us-east-2`) |
 
 ---
 
@@ -43,7 +43,6 @@ Lo que apareció pero no es de la tarea actual.
 - Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Antes del primer cobro: pasar de Vercel Hobby a Pro o a un contenedor (condición de salida de ADR-0002).
-- Confirmar en el panel de Neon que la rama principal está en `us-east-2` y usar `cle1` en Vercel (ADR-0002). Hacerlo antes de la tarea 3.
 - Avisar en la plantilla de PR (casilla o check) cuando cambie `prisma/migrations/`: la migración se aplica a mano a la principal antes de fusionar (ADR-0002). Hacerlo antes de la próxima migración.
 - Escribir el procedimiento para deshacer una migración ya aplicada a la principal (SQL de reversa, fila de `_prisma_migrations`, sin tocar las restricciones "NO BORRAR") antes de la primera migración en producción (ADR-0002).
 - Variable con la URL pública: el link que se comparte con los clientes debe salir de una variable de entorno en Vercel (ADR-0002).
@@ -76,7 +75,7 @@ Entradas nuevas **arriba**. No se reescriben las anteriores.
 - Entregable: `docs/adr/0002-despliegue.md`: Vercel Hobby durante el piloto sin cobro, producción en cada merge a `main`, sin vistas previas, migraciones a mano antes de fusionar, solo `DATABASE_URL` en Vercel, región `cle1` junto a Neon `us-east-2` y condición de salida (Pro o contenedor antes del primer cobro). Ajustes de la revisión con IA en `docs/cerrar-adr-despliegue`.
 - Decisiones: Hobby por ahora (elección del usuario); sin vistas previas porque no hay una base segura para ellas; migraciones a mano porque las restricciones escritas en SQL merecen que una persona vea el resultado; las pruebas siguen en una rama propia de Neon y nunca en la principal, porque la vacían.
 - Aprendí: la rama `pruebas` de Neon se borró sin aviso y el CI quedó rojo en `main` y en el PR; el error engaña (en GitHub "no se puede conectar", en local "contraseña inválida"). Al actualizar un secreto de GitHub, el valor es solo la cadena: sin el nombre de la variable, sin comillas y sin el comando `psql` (si no, `P1013`).
-- Pendiente: confirmar la región de la rama principal; aviso de migraciones en la plantilla de PR; base de desarrollo separada de producción.
+- Pendiente: aviso de migraciones en la plantilla de PR; base de desarrollo separada de producción.
 
 ### fix/formato-servidor-principal · Formato del servidor principal y ruleset activo · 2026-12-08
 - Entregable: si `NEON_SERVIDOR_PRINCIPAL` tiene otro formato (con protocolo, usuario, puerto o base), la E2E se niega en vez de desactivar la protección en silencio (hallazgo del revisor de IA en el PR #23); 7 tests nuevos, 218 en total. El repositorio pasó a público y el ruleset `proteger-main` se aplica.

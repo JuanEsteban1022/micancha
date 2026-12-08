@@ -30,7 +30,7 @@
   - `DIRECT_URL` no se configura en Vercel porque las migraciones no corren allí.
   - `DATABASE_URL_PRUEBAS` y `NEON_SERVIDOR_PRINCIPAL` tampoco: son solo del CI.
   - Los valores se cargan en el panel de Vercel; nunca en el repositorio.
-- **Región:** las funciones de Vercel van en la misma región que la base principal de Neon, para no sumar latencia en cada consulta. Las ramas de Neon de este proyecto están en **`us-east-2`** (AWS Ohio), así que en Vercel se usa **`cle1`** (Cleveland). Falta confirmar en el panel de Neon que la rama principal también está ahí (ver Consecuencias).
+- **Región:** las funciones de Vercel van en la misma región que la base principal de Neon, para no sumar latencia en cada consulta. La base principal de Neon está en **`us-east-2`** (AWS Ohio, confirmado en el panel el 2026-12-08), así que en Vercel se usa **`cle1`** (Cleveland).
 - **Dominio:** se usa la URL `*.vercel.app` que asigna Vercel hasta tener un dominio propio.
 - **Condición de salida:** el día en que el complejo **pague** por el servicio (o se sume un segundo complejo que pague), antes del primer cobro se pasa a **Vercel Pro** o a un contenedor en otro proveedor. Esa decisión se registra en un ADR nuevo que reemplaza a este.
 
@@ -52,5 +52,4 @@
   - **Sin vistas previas**, un cambio visual solo se ve en local (`npm run dev`) o ya en producción.
   - **Migraciones a mano:** si alguien fusiona un PR con migración sin aplicarla antes, la app en producción falla al consultar las columnas nuevas. Hay que revisarlo en cada PR que toque `prisma/migrations/`.
   - **La base principal es a la vez la de desarrollo local y la de producción.** `npm run dev` y la app desplegada escriben en la misma base, y los datos de ejemplo de `npm run db:sembrar` quedan visibles en producción. Hay que decidir antes del piloto si se separan (por ejemplo, una rama de Neon para desarrollo).
-  - **Región de la rama principal por confirmar:** las dos ramas de pruebas que se han usado están en `us-east-2`, y las ramas de un proyecto de Neon comparten región, pero hay que verlo en el panel antes de configurar Vercel (tarea 3).
   - El link que se comparte con los clientes será una URL `*.vercel.app` hasta que haya dominio propio, y debe salir de una variable de entorno (pendiente de `CONTEXT.md`).
