@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | — |
+| Tarea en curso | `fix/formato-servidor-principal`: validar el formato de NEON_SERVIDOR_PRINCIPAL |
 | Última tarea cerrada | `chore/ci` (pipeline de CI en cada PR; protección de la base principal en CI) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Fase 6, tarea 2: ADR de despliegue (`docs/adr/0002-despliegue.md`) con el hosting que elija el usuario; antes, decidir cómo exigir el CI en `main` (ver Pendientes) |
+| Siguiente paso | Fase 6, tarea 2: ADR de despliegue (`docs/adr/0002-despliegue.md`) con el hosting que elija el usuario |
 
 ---
 
@@ -43,7 +43,7 @@ Lo que apareció pero no es de la tarea actual.
 - Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
-- **El ruleset de `main` no se aplica:** el repositorio es privado y la cuenta es gratuita (la API responde 403: "Upgrade to GitHub Pro or make this repository public"). Opciones: GitHub Pro, repositorio público (revisar antes qué queda expuesto) o no fusionar hasta ver el CI en verde. Mientras tanto, el punto "`main` exige el pipeline" de la fase 6 no se cumple.
+- El repositorio es **público** desde 2026-12-08 (así se aplica el ruleset `proteger-main`: PR obligatorio y checks `Lint, pruebas, build y E2E` y `revisar`). Se revisó el historial: sin credenciales ni `.env`. Lo que se suba desde ahora es visible: nunca datos reales de clientes ni credenciales.
 - El CI no corre `npm run test:integracion` (la restricción de no solapamiento en la base). Se puede añadir antes de la E2E: comparten la base de pruebas y el job ya se encola.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.
 - El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.

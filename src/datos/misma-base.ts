@@ -48,9 +48,18 @@ export interface ConexionesDeLaE2E {
 }
 
 /** Por qué NO se debe vaciar la base de pruebas, o null si es seguro. */
+/** Solo un nombre de servidor: letras, números, guiones y puntos (sin protocolo, usuario, puerto ni base). */
+const SERVIDOR = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+
 export function motivoParaNoVaciar(conexiones: ConexionesDeLaE2E): string | null {
-  const { pruebas, principal, directa, servidorPrincipal, enCI } = conexiones;
+  const { pruebas, principal, directa, enCI } = conexiones;
+  const servidorPrincipal = conexiones.servidorPrincipal?.trim() || undefined;
   if (!pruebas) return "Falta DATABASE_URL_PRUEBAS: la E2E solo corre contra la base de pruebas.";
+  // Con otro formato (":5432", "postgresql://", "/neondb"…) no coincidiría con nada y la protección
+  // quedaría desactivada sin avisar: se frena (revisión de IA del PR #23).
+  if (servidorPrincipal && !SERVIDOR.test(servidorPrincipal)) {
+    return "NEON_SERVIDOR_PRINCIPAL tiene un formato inválido: debe ser solo el servidor (p. ej., ep-algo.us-east-2.aws.neon.tech), sin protocolo, usuario, puerto ni base.";
+  }
   const principalPorUrl = esLaMismaBase(pruebas, principal) || esLaMismaBase(pruebas, directa);
   const servidor = servidorDe(pruebas);
   const principalPorServidor = servidor === null || (!!servidorPrincipal && servidor === normalizarServidor(servidorPrincipal));
