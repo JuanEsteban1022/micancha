@@ -4,7 +4,7 @@
 import { Pool } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 import { hashearContrasena } from "../src/datos/contrasenas.ts";
-import { esLaMismaBase } from "../src/datos/misma-base.ts";
+import { motivoParaNoVaciar } from "../src/datos/misma-base.ts";
 
 const datos = JSON.parse(process.argv[2] ?? "{}") as {
   complejo: string;
@@ -14,11 +14,16 @@ const datos = JSON.parse(process.argv[2] ?? "{}") as {
   canchaDobleReserva: string;
 };
 const url = process.env.DATABASE_URL_PRUEBAS;
-if (!url) throw new Error("Falta DATABASE_URL_PRUEBAS en .env: la E2E solo corre contra la base de pruebas.");
-// Compara servidor (con o sin pooler) y nombre de base, no el texto: la misma base escrita de otra forma también frena.
-if (esLaMismaBase(url, process.env.DATABASE_URL) || esLaMismaBase(url, process.env.DIRECT_URL)) {
-  throw new Error("DATABASE_URL_PRUEBAS apunta a la base principal (o no se puede leer): la E2E la vaciaría. Revisa .env.");
-}
+// Compara bases (servidor con o sin pooler, puerto y nombre), no textos. En CI no hay URL de la base
+// principal: se compara con NEON_SERVIDOR_PRINCIPAL (solo el servidor, sin credenciales), que es obligatorio.
+const motivo = motivoParaNoVaciar({
+  pruebas: url,
+  principal: process.env.DATABASE_URL,
+  directa: process.env.DIRECT_URL,
+  servidorPrincipal: process.env.NEON_SERVIDOR_PRINCIPAL,
+  enCI: Boolean(process.env.CI),
+});
+if (motivo) throw new Error(motivo);
 
 const pool = new Pool({ connectionString: url });
 try {
