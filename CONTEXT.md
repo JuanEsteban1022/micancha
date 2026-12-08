@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | — |
+| Tarea en curso | `docs/adr-despliegue` (ADR-0002: Vercel Hobby durante el piloto sin cobro) |
 | Última tarea cerrada | `fix/formato-servidor-principal` (formato de NEON_SERVIDOR_PRINCIPAL; ruleset de `main` activo) |
-| Fecha | 2026-12-07 |
-| Siguiente paso | Fase 6, tarea 2: ADR de despliegue (`docs/adr/0002-despliegue.md`) con el hosting que elija el usuario |
+| Fecha | 2026-12-08 |
+| Siguiente paso | Abrir el PR del ADR-0002; luego fase 6, tarea 3: conectar el repo a Vercel según el ADR |
 
 ---
 
@@ -42,7 +42,9 @@ Lo que apareció pero no es de la tarea actual.
 - No se pudo crear `.env.example`: la regla `Read(./.env.*)` de `.claude/settings.json` también lo bloquea. Las variables están documentadas en `CLAUDE.md`.
 - Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
-- Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
+- Antes del primer cobro: pasar de Vercel Hobby a Pro o a un contenedor (condición de salida de ADR-0002).
+- Confirmar en el panel de Neon la región de la base principal y fijar la misma en Vercel (ADR-0002).
+- La base principal es a la vez la de desarrollo local y la de producción (`npm run dev` y `db:sembrar` escriben en ella). Decidir antes del piloto si se separa con una rama de Neon para desarrollo (ADR-0002).
 - El repositorio es **público** desde 2026-12-08 (así se aplica el ruleset `proteger-main`: PR obligatorio y checks `Lint, pruebas, build y E2E` y `revisar`). Se revisó el historial: sin credenciales ni `.env`. Lo que se suba desde ahora es visible: nunca datos reales de clientes ni credenciales.
 - El CI no corre `npm run test:integracion` (la restricción de no solapamiento en la base). Se puede añadir antes de la E2E: comparten la base de pruebas y el job ya se encola.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.

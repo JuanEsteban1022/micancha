@@ -30,7 +30,7 @@
   - **Vitest** para el dominio y los casos de uso, con reloj fijo inyectable.
   - **Playwright** para E2E.
   - La restricción de exclusión se prueba contra un PostgreSQL real.
-- **Despliegue:** **Vercel** (plan Hobby) para la app y Neon para la base de datos.
+- **Despliegue:** **Vercel** (plan Hobby) para la app y Neon para la base de datos. Detalle del despliegue (producción, migraciones, variables y cuándo dejar Hobby) en [ADR-0002](0002-despliegue.md).
 - **Gestor de paquetes:** npm.
 - **Estilos:** Tailwind CSS (decidido al crear el esqueleto, 2026-12-05).
 - **Versiones fijadas al crear el esqueleto** (`create-next-app@latest`, 2026-12-05): Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, ESLint 10 y TypeScript 5. En la fase 4 se añadió Vitest 5.1.2 y se subió `@types/node` de ^20 (generador) a ^24, porque Vitest exige 22 o 24 en adelante y el Node local es 26. En la fase 5 se añadieron Prisma 7.10.1 (`prisma`, `@prisma/client`, `@prisma/adapter-neon`, versión fijada: el tag `latest` de npm apuntaba a una candidata 8.0.0-rc), y `dotenv`, porque Prisma 7 ya no carga `.env` solo. La CLI se configura en `prisma.config.ts` (base principal, `DIRECT_URL`) y `prisma.pruebas.config.ts` (base de pruebas). Se aprobaron los scripts de instalación de `prisma` y `@prisma/engines` (npm 11 los bloquea por defecto): descargan el motor de migraciones. El bundler es **Turbopack**, el predeterminado de Next 16, que usa `next build`. Tailwind se integra con `@tailwindcss/turbopack` en `next.config.ts`, sin PostCSS.
