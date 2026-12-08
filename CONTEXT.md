@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | `chore/ci`: pipeline de CI (lint, pruebas unitarias, build y E2E) |
-| Última tarea cerrada | `chore/revision-ia` (revisión con IA de los PR; fase 5 completa) |
+| Tarea en curso | — |
+| Última tarea cerrada | `chore/ci` (pipeline de CI en cada PR; protección de la base principal en CI) |
 | Fecha | 2026-12-07 |
-| Siguiente paso | Fase 6: leer `docs/guias/06-despliegue.md` y proponer el plan (decidir antes el hosting: Vercel Hobby no es comercial, ver Pendientes y ADR-0001) |
+| Siguiente paso | Fase 6, tarea 2: ADR de despliegue (`docs/adr/0002-despliegue.md`) con el hosting que elija el usuario; antes, decidir cómo exigir el CI en `main` (ver Pendientes) |
 
 ---
 
@@ -43,6 +43,8 @@ Lo que apareció pero no es de la tarea actual.
 - Reforzar tests débiles de HU-001b señalados en la revisión: "Cada cancha con su propia configuración" (verificar turnos), "Horario que cruza la medianoche" (verificar jornada e instante real), "Cambiar la duración" (afirmación tautológica) y "Eliminar con reservas futuras" (verificar que la cancha sigue).
 - Decidir si una reserva de hoy ya terminada impide eliminar una cancha (hoy no lo impide: solo bloquean las activas que no han terminado). Aclararlo en `specs/HU-001b/spec.md`.
 - Decidir el hosting antes de producción: Vercel Hobby es solo para uso no comercial (Pro o contenedor). Ver ADR-0001.
+- **El ruleset de `main` no se aplica:** el repositorio es privado y la cuenta es gratuita (la API responde 403: "Upgrade to GitHub Pro or make this repository public"). Opciones: GitHub Pro, repositorio público (revisar antes qué queda expuesto) o no fusionar hasta ver el CI en verde. Mientras tanto, el punto "`main` exige el pipeline" de la fase 6 no se cumple.
+- El CI no corre `npm run test:integracion` (la restricción de no solapamiento en la base). Se puede añadir antes de la E2E: comparten la base de pruebas y el job ya se encola.
 - Definir la normalización del link a partir del nombre del complejo (tildes, caracteres especiales como "Peña & Co", nombres repetidos) antes de publicar el link. Hoy solo pasa a minúsculas y cambia espacios por guiones.
 - El máximo de 3 canchas no lo impone la base: dos pestañas a la vez podrían crear una 4.ª. Riesgo bajo con un solo dueño; resolver con transacción y bloqueo si hay varios usuarios.
 - Ruta inexistente del link público devuelve HTTP 200 con la página de no encontrado (streaming de Next 16).
@@ -63,6 +65,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### chore/ci · Pipeline de CI (fase 6, tarea 1) · 2026-12-08
+- Entregable: `.github/workflows/ci.yml`: en cada PR y en cada push a `main`, lint, tipos (`next typegen` + `tsc`), 211 pruebas unitarias, build y E2E (2/2) en unos 2,5 minutos. Ubuntu 24.04 fijo, Node 26, actions fijadas por SHA y permisos de solo lectura; ejecuciones en fila porque la E2E vacía la base de pruebas. Secretos `DATABASE_URL_PRUEBAS` y `NEON_SERVIDOR_PRINCIPAL`. Revisado por el revisor de IA del repositorio (encontró dos bugs reales). La protección de la base principal en CI llegó en `fix/guarda-e2e-ci`, porque el PR #22 se fusionó antes.
+- Decisiones: en CI solo existe la base de pruebas; la E2E usa el Edge que trae la imagen de GitHub (la instalación de Chromium se colgaba); la protección compara con `NEON_SERVIDOR_PRINCIPAL` y en CI es obligatoria; `prisma generate` ya no exige `DIRECT_URL`.
+- Aprendí: un CI nuevo descubre lo que en el equipo local estaba resuelto sin que se notara (variables, tipos generados, versión del sistema, navegador); sin un ruleset que se aplique, se puede fusionar antes de que el CI termine (pasó con el #22).
+- Pendiente: exigir el CI en `main` (el ruleset no se aplica en un repositorio privado gratuito); añadir la integración al CI.
 
 ### chore/revision-ia · Revisión con IA de los PR (cierre de la fase 5) · 2026-12-07
 - Entregable: `.github/workflows/revision-ia.yml`: en cada PR, `anthropics/claude-code-action@v1` revisa contra `specs/` y `CLAUDE.md` y publica un comentario en español (solo puede leer el PR y comentar). Secreto `CLAUDE_CODE_OAUTH_TOKEN` creado con `/install-github-app`. Se quitaron los dos workflows que añadió el asistente (`chore/cerrar-revision-ia`). Con esto, la fase 5 está completa: los Must en `main`, la E2E en verde y la revisión con IA en los PR.
