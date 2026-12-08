@@ -8,8 +8,8 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | `fix/formato-servidor-principal`: validar el formato de NEON_SERVIDOR_PRINCIPAL |
-| Última tarea cerrada | `chore/ci` (pipeline de CI en cada PR; protección de la base principal en CI) |
+| Tarea en curso | — |
+| Última tarea cerrada | `fix/formato-servidor-principal` (formato de NEON_SERVIDOR_PRINCIPAL; ruleset de `main` activo) |
 | Fecha | 2026-12-07 |
 | Siguiente paso | Fase 6, tarea 2: ADR de despliegue (`docs/adr/0002-despliegue.md`) con el hosting que elija el usuario |
 
@@ -65,6 +65,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### fix/formato-servidor-principal · Formato del servidor principal y ruleset activo · 2026-12-08
+- Entregable: si `NEON_SERVIDOR_PRINCIPAL` tiene otro formato (con protocolo, usuario, puerto o base), la E2E se niega en vez de desactivar la protección en silencio (hallazgo del revisor de IA en el PR #23); 7 tests nuevos, 218 en total. El repositorio pasó a público y el ruleset `proteger-main` se aplica.
+- Decisiones: hacer público el repositorio para que el ruleset funcione sin GitHub Pro (historial revisado: sin credenciales).
+- Aprendí: la protección de la base hizo su trabajo en CI: frenó la E2E cuando el secreto tenía el servidor de pruebas, antes de tocar nada.
+- Pendiente: ninguno nuevo.
 
 ### chore/ci · Pipeline de CI (fase 6, tarea 1) · 2026-12-08
 - Entregable: `.github/workflows/ci.yml`: en cada PR y en cada push a `main`, lint, tipos (`next typegen` + `tsc`), 211 pruebas unitarias, build y E2E (2/2) en unos 2,5 minutos. Ubuntu 24.04 fijo, Node 26, actions fijadas por SHA y permisos de solo lectura; ejecuciones en fila porque la E2E vacía la base de pruebas. Secretos `DATABASE_URL_PRUEBAS` y `NEON_SERVIDOR_PRINCIPAL`. Revisado por el revisor de IA del repositorio (encontró dos bugs reales). La protección de la base principal en CI llegó en `fix/guarda-e2e-ci`, porque el PR #22 se fusionó antes.
