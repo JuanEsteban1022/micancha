@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | `feat/logo-y-fondo` (logo, escudo en la cabecera y fondo del inicio). En pausa: `chore/despliegue-vercel` (tarea 3, plan aprobado) |
-| Última tarea cerrada | `docs/adr-despliegue` (ADR-0002: Vercel Hobby durante el piloto sin cobro) |
+| Tarea en curso | `chore/despliegue-vercel` (fase 6, tarea 3: `vercel.json` y Node 26 en el repo; falta conectar el proyecto en el panel de Vercel) |
+| Última tarea cerrada | `feat/logo-y-fondo` (logo en el inicio, escudo en la cabecera y fondo de la portada) |
 | Fecha | 2026-12-08 |
-| Siguiente paso | Fase 6, tarea 3: conectar el repo a Vercel según ADR-0002 (región `cle1`, junto a Neon `us-east-2`) |
+| Siguiente paso | Fusionar el PR de `chore/despliegue-vercel`; el usuario importa el repo en Vercel (Hobby), agrega `DATABASE_URL` solo en Production y despliega; verificar región `cle1` y que un PR no compile vista previa |
 
 ---
 
@@ -72,6 +72,12 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### feat/logo-y-fondo · Logo, escudo y fondo de la portada · 2026-12-08
+- Entregable: logo completo en el inicio (tarjeta blanca como título, `alt="MiCancha"`), imagen de fondo con capa verde para la legibilidad y escudo del logo en una pastilla blanca en la cabecera de todas las pantallas (reemplaza el balón). Imágenes en `public/marca/` y `public/fondos/`. Lint, 220 pruebas, build y E2E en verde; capturas revisadas en celular y escritorio; aprobado por el usuario.
+- Decisiones (del usuario): escudo en la cabecera y logo completo en el inicio; fondo solo en el inicio; se mantiene la paleta verde césped y amarillo.
+- Aprendí: una imagen tal como llega casi nunca encaja: el logo traía fondo blanco, una raya gris en el borde y mucho margen, y el escudo azul no contrastaba con el verde. Probar a tamaño real (capturas) antes de dar por bueno un cambio visual.
+- Pendiente: favicon con el escudo; decidir si la paleta se acerca al logo.
 
 ### docs/adr-despliegue · ADR de despliegue (fase 6, tarea 2) · 2026-12-08
 - Entregable: `docs/adr/0002-despliegue.md`: Vercel Hobby durante el piloto sin cobro, producción en cada merge a `main`, sin vistas previas, migraciones a mano antes de fusionar, solo `DATABASE_URL` en Vercel, región `cle1` junto a Neon `us-east-2` y condición de salida (Pro o contenedor antes del primer cobro). Ajustes de la revisión con IA en `docs/cerrar-adr-despliegue`.
