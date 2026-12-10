@@ -20,6 +20,7 @@
 - **Sin vistas previas por PR** durante el piloto:
   - Una vista previa necesita una base de datos. La de `pruebas` no sirve porque la E2E la vacía, y la principal dejaría que un PR sin fusionar escriba datos reales.
   - Si más adelante hacen falta, se crea una rama de Neon solo para vistas previas y se registra en otro ADR.
+  - **Cómo se configura (cambio del 2026-12-10):** en el panel de Vercel, *Settings → Git → Ignored Build Step → Behavior: "Only build production"*. Antes era un `ignoreCommand` en `vercel.json` (`[ "$VERCEL_ENV" != "production" ]`), pero `VERCEL_ENV` llegaba vacía a ese paso y Vercel **canceló los despliegues de producción** de los PR #29, #30 y #31. `vercel.json` ya no tiene `ignoreCommand`, porque anularía la opción del panel.
 - **Migraciones a mano, no en el build:**
   - El build de Vercel no ejecuta `prisma migrate deploy`. Solo corre `prisma generate` (en `postinstall`), que no se conecta a ninguna base.
   - Antes de fusionar un PR que trae una migración, la persona responsable la aplica a la base principal con `npx prisma migrate deploy` (usa `prisma.config.ts` y `DIRECT_URL`) y comprueba el resultado con `npm run db:estado`.
@@ -50,6 +51,7 @@
 - **Negativas:**
   - **Hobby no se puede usar con cobro.** Si se empieza a cobrar sin cambiar de plan, se incumplen las condiciones de Vercel. La condición de salida tiene que revisarse antes del primer cobro.
   - **Sin vistas previas**, un cambio visual solo se ve en local (`npm run dev`) o ya en producción.
+  - **La regla "solo producción" vive en el panel de Vercel, no en el repositorio.** Si alguien la cambia allí, los PR vuelven a generar vistas previas sin base de datos. Tras cada merge a `main`, confirmar que el despliegue quedó *Ready* y no *Canceled*.
   - **Migraciones a mano:** si alguien fusiona un PR con migración sin aplicarla antes, la app en producción falla al consultar las columnas nuevas. Hay que revisarlo en cada PR que toque `prisma/migrations/`.
   - **La base principal es a la vez la de desarrollo local y la de producción.** `npm run dev` y la app desplegada escriben en la misma base, y los datos de ejemplo de `npm run db:sembrar` quedan visibles en producción. Hay que decidir antes del piloto si se separan (por ejemplo, una rama de Neon para desarrollo).
   - El link que se comparte con los clientes será una URL `*.vercel.app` hasta que haya dominio propio, y debe salir de una variable de entorno (pendiente de `CONTEXT.md`).

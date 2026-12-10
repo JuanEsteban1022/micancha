@@ -1,5 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["cle1"],
-  "ignoreCommand": "[ \"$VERCEL_ENV\" != \"production\" ]"
+  "regions": ["cle1"]
 }

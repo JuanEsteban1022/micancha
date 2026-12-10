@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | `fix/agenda-tras-ingresar` (tras iniciar sesión, "Agenda" devolvía a /ingresar si antes se pidió sin sesión) |
-| Última tarea cerrada | `chore/despliegue-vercel` (en producción en https://micancha-delta.vercel.app, Standard Protection) |
+| Tarea en curso | `fix/despliegue-solo-produccion` (Vercel canceló los despliegues de producción de #29, #30 y #31 por el `ignoreCommand`) |
+| Última tarea cerrada | `feat/ocultar-acceso-dueno` (#31; antes #29 sesión y #30 fondo en cabeceras, fusionados pero sin desplegar) |
 | Fecha | 2026-12-10 |
-| Siguiente paso | Fusionar en orden #29 (`fix/agenda-tras-ingresar`), #30 (`feat/fondo-cabeceras`) y el de `feat/ocultar-acceso-dueno` (sale del #29); probar en producción `/agenda` → ingresar → "Agenda" |
+| Siguiente paso | El usuario pone *Ignored Build Step → "Only build production"* en Vercel, fusiona este PR y confirma el despliegue *Ready*; verificar en producción `/agenda` sin sesión, inicio sin botón del dueño y cabecera con imagen |
 
 ---
 
@@ -76,6 +76,17 @@ Lo que apareció pero no es de la tarea actual.
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### fix/despliegue-solo-produccion · Producción sin desplegar tras los merges · 2026-12-10
+- Entregable: `vercel.json` sin `ignoreCommand`; "solo producción" pasa al panel de Vercel (*Ignored Build Step → Only build production*). ADR-0002 actualizado.
+- Causa: los merges de #29, #30 y #31 a `main` salieron *Production* pero "Canceled by Ignored Build Step": `[ "$VERCEL_ENV" != "production" ]` salió con 0, así que `VERCEL_ENV` llegaba vacía. La guía de Vercel pide activar "Automatically expose System Environment Variables", opción que ya no aparece en el panel (plan Hobby).
+- Aprendí: un CI en verde no prueba que se desplegó. Después de cada merge, mirar el estado del despliegue en Vercel (o el status "Vercel" del commit en GitHub). Redeploy sobre un despliegue viejo vuelve a publicar ese commit viejo.
+- Pendiente: confirmar el primer despliegue *Ready* con la opción del panel.
+
+### feat/fondo-cabeceras y feat/ocultar-acceso-dueno · Fondo en cabeceras e inicio sin acceso del dueño · 2026-12-10
+- Entregable: #30, la imagen de fondo del inicio con capa verde en todas las cabeceras (sin las franjas CSS). #31, el inicio sin "Soy el dueño: ver mi agenda"; el dueño entra por `/ingresar`. E2E nueva `e2e/inicio.spec.ts`.
+- Decisiones (del usuario): solo la imagen, sin las líneas de cancha; acceso del dueño solo por `/ingresar` guardado en favoritos.
+- Aprendí: un botón que se quita puede ser el primer paso de una E2E de otra rama; la rama del #31 salió del #29 para ajustar esa prueba por cambio de requisito.
 
 ### fix/agenda-tras-ingresar · "Agenda" devolvía a ingresar tras el login · 2026-12-10
 - Entregable: `src/proxy.ts` redirige a `/ingresar` **antes de dibujar** `/agenda…` y `/configuracion` cuando no hay cookie de sesión (chequeo optimista; la validación real sigue en `exigirSesion()`). `accionCerrarSesion` vacía la caché del navegador con `revalidatePath("/", "layout")`. E2E nueva `e2e/sesion-y-navegacion.spec.ts` (roja antes del cambio); lint, tipos, 220 pruebas y 3/3 E2E en verde.
