@@ -11,7 +11,7 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 | Tarea en curso | `fix/agenda-tras-ingresar` (tras iniciar sesión, "Agenda" devolvía a /ingresar si antes se pidió sin sesión) |
 | Última tarea cerrada | `chore/despliegue-vercel` (en producción en https://micancha-delta.vercel.app, Standard Protection) |
 | Fecha | 2026-12-10 |
-| Siguiente paso | Fusionar el PR de `fix/agenda-tras-ingresar` y probar en producción: inicio → "Soy el dueño" → ingresar → "Agenda" |
+| Siguiente paso | Fusionar en orden #29 (`fix/agenda-tras-ingresar`), #30 (`feat/fondo-cabeceras`) y el de `feat/ocultar-acceso-dueno` (sale del #29); probar en producción `/agenda` → ingresar → "Agenda" |
 
 ---
 
@@ -70,6 +70,7 @@ Lo que apareció pero no es de la tarea actual.
 - Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
 - Sesión **vencida o cerrada con la cookie todavía presente**: `src/proxy.ts` la deja pasar y `exigirSesion()` redirige dentro del `<Suspense>`, así que el navegador podría repetir esa redirección vieja tras volver a ingresar (el mismo efecto de `fix/agenda-tras-ingresar`). Cubrirlo exige consultar la base desde el proxy o borrar la cookie al detectarla vencida.
 - La E2E del flujo principal tarda unos 59 s en local contra Neon, al borde del límite de 60 s de `playwright.config.ts` (2026-12-10 falló por eso; con 180 s pasa). Decidir si se sube el límite de esa prueba.
+- El inicio ya no tiene el botón del dueño (decisión del usuario, 2026-12-10): el dueño entra por `/ingresar`. Antes del piloto, darle esa dirección y ayudarle a guardarla en favoritos o en la pantalla de inicio del celular.
 - Probar con E2E que, tras cerrar sesión, "Agenda" no muestra la agenda guardada en el navegador (`revalidatePath` en `accionCerrarSesion`).
 
 ## Bitácora
