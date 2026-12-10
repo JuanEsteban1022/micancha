@@ -5,8 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { obtenerSesion } from "@/datos/acceso";
 import { prisma } from "@/datos/prisma";
-
-const COOKIE_DE_SESION = "micancha_sesion";
+import { COOKIE_DE_SESION } from "./cookie-de-sesion";
 
 export async function tokenDeSesion(): Promise<string | undefined> {
   return (await cookies()).get(COOKIE_DE_SESION)?.value;
