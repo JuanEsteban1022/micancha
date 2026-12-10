@@ -53,3 +53,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Diagramas generados con Archify (locales, no se versionan)
+/.archify/
