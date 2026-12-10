@@ -14,7 +14,7 @@ export function Escudo() {
   );
 }
 
-/** Encabezado con fondo de cancha. `volverA` muestra el botón para regresar a la pantalla anterior. */
+/** Encabezado con la imagen de fondo de la marca. `volverA` muestra el botón para regresar a la pantalla anterior. */
 export function Encabezado({
   antetitulo,
   titulo,
@@ -27,7 +27,10 @@ export function Encabezado({
   children?: ReactNode;
 }) {
   return (
-    <header className="fondo-cancha text-white">
+    <header className="relative isolate overflow-hidden bg-cesped-800 text-white">
+      {/* Fondo de la marca, el mismo del inicio. La capa verde encima mantiene legibles el texto y el menú. */}
+      <Image src="/fondos/inicio.jpg" alt="" fill sizes="100vw" loading="eager" className="-z-20 object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cesped-900/70" />
       <div className="mx-auto w-full max-w-5xl px-4 pb-6 pt-4 sm:px-6">
         <div className="mb-3 flex h-10 items-center justify-between">
           {volverA ? <BotonVolver alternativa={volverA} /> : <span />}
