@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | `fix/despliegue-solo-produccion` (Vercel canceló los despliegues de producción de #29, #30 y #31 por el `ignoreCommand`) |
-| Última tarea cerrada | `feat/ocultar-acceso-dueno` (#31; antes #29 sesión y #30 fondo en cabeceras, fusionados pero sin desplegar) |
+| Tarea en curso | — |
+| Última tarea cerrada | `fix/despliegue-solo-produccion` (#32; producción en https://micancha-delta.vercel.app con #29, #30 y #31) |
 | Fecha | 2026-12-10 |
-| Siguiente paso | El usuario pone *Ignored Build Step → "Only build production"* en Vercel, fusiona este PR y confirma el despliegue *Ready*; verificar en producción `/agenda` sin sesión, inicio sin botón del dueño y cabecera con imagen |
+| Siguiente paso | Fase 6: informe de seguridad (revisión OWASP con el subagente `revisor`) y después la prueba de carga con umbrales (`docs/guias/06-despliegue.md`, pasos 4 y 5) |
 
 ---
 
@@ -82,6 +82,7 @@ Entradas nuevas **arriba**. No se reescriben las anteriores.
 - Causa: los merges de #29, #30 y #31 a `main` salieron *Production* pero "Canceled by Ignored Build Step": `[ "$VERCEL_ENV" != "production" ]` salió con 0, así que `VERCEL_ENV` llegaba vacía. La guía de Vercel pide activar "Automatically expose System Environment Variables", opción que ya no aparece en el panel (plan Hobby).
 - Aprendí: un CI en verde no prueba que se desplegó. Después de cada merge, mirar el estado del despliegue en Vercel (o el status "Vercel" del commit en GitHub). Redeploy sobre un despliegue viejo vuelve a publicar ese commit viejo.
 - Pendiente: confirmar el primer despliegue *Ready* con la opción del panel.
+- Verificado al cerrar: el merge del #32 (`f791a8a`) quedó *Ready* y su PR no generó vista previa. En producción, `/agenda` sin sesión responde 307 a `/ingresar`, el inicio no tiene el botón del dueño y las cabeceras usan la imagen. Lint, 220 pruebas, build y CI en verde.
 
 ### feat/fondo-cabeceras y feat/ocultar-acceso-dueno · Fondo en cabeceras e inicio sin acceso del dueño · 2026-12-10
 - Entregable: #30, la imagen de fondo del inicio con capa verde en todas las cabeceras (sin las franjas CSS). #31, el inicio sin "Soy el dueño: ver mi agenda"; el dueño entra por `/ingresar`. E2E nueva `e2e/inicio.spec.ts`.
