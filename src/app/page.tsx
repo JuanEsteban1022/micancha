@@ -3,7 +3,8 @@ import Link from "next/link";
 import { SLUG_COMPLEJO_PILOTO } from "./configuracion/complejo-actual";
 import { claseDeBoton } from "./ui/componentes";
 
-// Inicio provisional mientras se construye el MVP.
+// Inicio provisional mientras se construye el MVP. Es para los clientes: el dueño entra por /ingresar
+// (guardado en sus favoritos), sin un botón visible aquí.
 export default function Inicio() {
   return (
     <main className="relative isolate flex flex-1 flex-col overflow-hidden bg-cesped-900 text-white">
@@ -30,9 +31,6 @@ export default function Inicio() {
         <nav className="flex flex-col gap-3 sm:flex-row">
           <Link href={`/${SLUG_COMPLEJO_PILOTO}`} className={`${claseDeBoton("principal")} py-3.5 text-base`}>
             Ver horarios
-          </Link>
-          <Link href="/agenda" className={`${claseDeBoton("secundario")} py-3.5 text-base`}>
-            Soy el dueño: ver mi agenda
           </Link>
         </nav>
       </div>

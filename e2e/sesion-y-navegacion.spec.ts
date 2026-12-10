@@ -5,9 +5,9 @@ import { E2E } from "./datos";
 // al volver a "Agenda" desde el menú, el navegador lo devuelve a ingresar aunque la sesión es válida.
 
 test("tras iniciar sesión, el menú lleva a la agenda aunque antes se pidió sin sesión", async ({ page }) => {
-  // 1. Desde el inicio, sin sesión, el dueño pide su agenda y lo mandan a ingresar (HU-001a R6).
-  await page.goto("/");
-  await page.getByRole("link", { name: "Soy el dueño: ver mi agenda" }).click();
+  // 1. Sin sesión, el dueño abre su agenda (desde un favorito: el inicio ya no tiene el botón del dueño)
+  //    y lo mandan a ingresar (HU-001a R6).
+  await page.goto("/agenda");
   await expect(page).toHaveURL(/\/ingresar$/);
 
   // 2. Inicia sesión y llega a la configuración.
