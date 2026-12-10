@@ -8,10 +8,10 @@ Memoria del proyecto entre sesiones. Un hook inyecta la tabla **Estado actual** 
 |---|---|
 | Producto | MiCancha |
 | Fase | 6 · Despliegue |
-| Tarea en curso | `chore/despliegue-vercel` (fase 6, tarea 3: `vercel.json` y Node 26 en el repo; falta conectar el proyecto en el panel de Vercel) |
-| Última tarea cerrada | `feat/logo-y-fondo` (logo en el inicio, escudo en la cabecera y fondo de la portada) |
-| Fecha | 2026-12-08 |
-| Siguiente paso | Fusionar el PR de `chore/despliegue-vercel`; el usuario importa el repo en Vercel (Hobby), agrega `DATABASE_URL` solo en Production y despliega; verificar región `cle1` y que un PR no compile vista previa |
+| Tarea en curso | `fix/agenda-tras-ingresar` (tras iniciar sesión, "Agenda" devolvía a /ingresar si antes se pidió sin sesión) |
+| Última tarea cerrada | `chore/despliegue-vercel` (en producción en https://micancha-delta.vercel.app, Standard Protection) |
+| Fecha | 2026-12-10 |
+| Siguiente paso | Fusionar el PR de `fix/agenda-tras-ingresar` y probar en producción: inicio → "Soy el dueño" → ingresar → "Agenda" |
 
 ---
 
@@ -68,10 +68,19 @@ Lo que apareció pero no es de la tarea actual.
 - En Windows, los procesos de Node de `npm run dev` quedan huérfanos al detener la tarea; un servidor encendido muchas horas termina fallando (`0xC0000142`). Reiniciarlo a mano con `taskkill //PID <pid> //F`.
 - **Antes del piloto:** limitar las reservas desde el link público por celular o por IP. Hoy un programa podría bloquear los turnos de los 7 días con reservas falsas (PRD §7 lo dejó fuera del MVP; el dueño puede cancelarlas).
 - Aviso de privacidad (Ley 1581): el texto es un borrador; necesita revisión legal antes del piloto. Responsable: el dueño del complejo.
+- Sesión **vencida o cerrada con la cookie todavía presente**: `src/proxy.ts` la deja pasar y `exigirSesion()` redirige dentro del `<Suspense>`, así que el navegador podría repetir esa redirección vieja tras volver a ingresar (el mismo efecto de `fix/agenda-tras-ingresar`). Cubrirlo exige consultar la base desde el proxy o borrar la cookie al detectarla vencida.
+- La E2E del flujo principal tarda unos 59 s en local contra Neon, al borde del límite de 60 s de `playwright.config.ts` (2026-12-10 falló por eso; con 180 s pasa). Decidir si se sube el límite de esa prueba.
+- Probar con E2E que, tras cerrar sesión, "Agenda" no muestra la agenda guardada en el navegador (`revalidatePath` en `accionCerrarSesion`).
 
 ## Bitácora
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
+
+### fix/agenda-tras-ingresar · "Agenda" devolvía a ingresar tras el login · 2026-12-10
+- Entregable: `src/proxy.ts` redirige a `/ingresar` **antes de dibujar** `/agenda…` y `/configuracion` cuando no hay cookie de sesión (chequeo optimista; la validación real sigue en `exigirSesion()`). `accionCerrarSesion` vacía la caché del navegador con `revalidatePath("/", "layout")`. E2E nueva `e2e/sesion-y-navegacion.spec.ts` (roja antes del cambio); lint, tipos, 220 pruebas y 3/3 E2E en verde.
+- Causa: con `cacheComponents`, `exigirSesion()` redirige dentro del `<Suspense>`; el navegador guardaba esa `/agenda` con la redirección pendiente y la repetía después del login, aunque el servidor ya respondía bien. `revalidatePath` al iniciar sesión no bastó (intermitente).
+- Aprendí: medir antes de corregir. La primera hipótesis (caché de precarga) era parcial; el registro de peticiones mostró que el servidor respondía bien y el problema estaba en el cliente.
+- Pendiente: sesión vencida con la cookie presente; límite de 60 s de la E2E del flujo principal.
 
 ### feat/logo-y-fondo · Logo, escudo y fondo de la portada · 2026-12-08
 - Entregable: logo completo en el inicio (tarjeta blanca como título, `alt="MiCancha"`), imagen de fondo con capa verde para la legibilidad y escudo del logo en una pastilla blanca en la cabecera de todas las pantallas (reemplaza el balón). Imágenes en `public/marca/` y `public/fondos/`. Lint, 220 pruebas, build y E2E en verde; capturas revisadas en celular y escritorio; aprobado por el usuario.

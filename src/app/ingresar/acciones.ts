@@ -1,6 +1,7 @@
 "use server";
 
 // Server Actions de acceso del dueño (HU-001a).
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cerrarSesion, iniciarSesion } from "@/datos/acceso";
 import { prisma } from "@/datos/prisma";
@@ -33,5 +34,14 @@ export async function accionIngresar(_previo: ResultadoDeIngreso, formData: Form
 export async function accionCerrarSesion(): Promise<void> {
   await cerrarSesion(prisma(), await tokenDeSesion(), new Date());
   await borrarCookieDeSesion();
+  vaciarCacheDelNavegador();
   redirect("/ingresar");
+}
+
+/**
+ * Al cerrar sesión, las páginas privadas que el navegador ya guardó (visitadas o precargadas) no deben volver
+ * a mostrarse sin consultar al servidor (celular compartido, PRD §7). Next 16 vacía su caché con esta llamada.
+ */
+function vaciarCacheDelNavegador(): void {
+  revalidatePath("/", "layout");
 }
